@@ -182,7 +182,7 @@ export default function EmpresaFormDialog({ open, onClose, onSave, empresa }) {
 
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
 
         e.preventDefault();
 
@@ -198,7 +198,7 @@ export default function EmpresaFormDialog({ open, onClose, onSave, empresa }) {
 
         }
 
-        const result = onSave({
+        const result = await onSave({
 
             nombre: values.nombre.trim(),
             rut: values.rut,

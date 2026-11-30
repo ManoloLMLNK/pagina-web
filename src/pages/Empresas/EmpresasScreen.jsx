@@ -4,7 +4,7 @@ import ListToolbar from "../../components/organisms/ListToolbar/ListToolbar";
 import DataTable from "../../components/organisms/DataTable/DataTable";
 import EmpresaFormDialog from "../../components/organisms/EmpresaFormDialog/EmpresaFormDialog";
 import ConfirmDialog from "../../components/ConfirmDialog/Confirmdialog";
-import { useStoredList } from "../../hooks/useStoredList";
+import { useEmpresas } from "../../hooks/useEmpresas";
 import { matchesSearch } from "../../utils/search";
 import "../../styles/Admin.css";
 import { useAuth } from "../../context/AuthContext";
@@ -42,7 +42,7 @@ const ROLE_LABELS = {
 
 export default function EmpresasScreen() {
 
-    const { items: empresas, addItem, updateItem, removeItem } = useStoredList("compraya_empresas");
+    const { items: empresas, addItem, updateItem, removeItem } = useEmpresas();
 
     const [search, setSearch] = useState("");
 
@@ -142,96 +142,77 @@ export default function EmpresasScreen() {
 
     };
 
-    const handleSave = (data) => {
+const handleSave = async (data) => {
 
-        //el rut no se puede repetir
+    if (empresas.some(e =>
+        e.rut === data.rut &&
+        e.id !== editing?.id
+    )) {
+        return {
+            ok: false,
+            error: "Ya existe una empresa con ese RUT."
+        };
+    }
 
-        if (empresas.some((e) => e.rut === data.rut && e.id !== editing?.id)) {
+    if (editing) {
+        return await updateItem(editing.id, data);
+    }
 
-            return { ok: false, error: "Ya existe una empresa con ese RUT." };
-
-        }
-
-        if (editing) {
-
-            updateItem(editing.id, data);
-
-            console.log("Empresa actualizada:", editing.id);
-
-        } else {
-
-            const saved = addItem(data);
-
-            console.log("Empresa guardada:", saved);
-
-        }
-
-        return { ok: true };
-
-    };
+    return await addItem(data);
+};
 
     const handleDelete = (empresa) => setToDelete(empresa);
 
-    const handleConfirmDelete = () => {
+const handleConfirmDelete = async () => {
 
-        if (toDelete) removeItem(toDelete.id);
+    if (toDelete) {
+        const result = await removeItem(toDelete.id);
+
+        if (!result.ok) {
+            alert(result.error);
+            return;
+        }
+    }
 
         setToDelete(null);
-
     };
 
     return (
-
         <MainTemplate
-
             toolbar={
-
                 <ListToolbar
-
                     title="Empresas"
                     searchPlaceholder="Buscar por Nombre o Página Web"
                     searchValue={search}
                     onSearchChange={setSearch}
                     onAdd={handleAdd}
-
                 />
-
             }
-
         >
-
             <DataTable
-
                 columns={columns}
                 rows={visibleEmpresas}
                 minRows={search ? 0 : 10}
                 emptyMessage="No se encontraron empresas."
                 onEdit={handleEdit}
                 onDelete={handleDelete}
-
             />
 
             <EmpresaFormDialog
-
                 open={dialogOpen}
                 empresa={editing}
                 onClose={handleCloseDialog}
                 onSave={handleSave}
-
             />
 
             <ConfirmDialog
-
                 open={Boolean(toDelete)}
                 title="Eliminar empresa"
                 message={toDelete ? `¿Seguro que quieres eliminar la empresa "${toDelete.nombre}"?` : ""}
                 onConfirm={handleConfirmDelete}
                 onClose={() => setToDelete(null)}
-
             />
 
         </MainTemplate>
-
     );
-
 }

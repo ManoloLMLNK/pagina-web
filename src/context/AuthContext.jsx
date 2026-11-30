@@ -1,129 +1,64 @@
+
 import { createContext, useContext, useEffect, useState } from "react";
-import { hashPassword, checkPassword } from "../utils/password";
 import { isAdult } from "../utils/age";
 
 const AuthContext = createContext(null);
 
-const USERS_KEY = "compraya_users";
+const API_URL = process.env.REACT_APP_API_URL || "http://192.168.228.161:5000";
 
 const SESSION_KEY = "compraya_session";
-
+const TOKEN_KEY = "compraya_token";
 const ROLE_PRIORITY = ["administrador", "vendedor", "comprador"];
 
-//esto es lo q se eliminara a futuro cuando ya tengamos el backend
-//osea la base de datos, esto por ahora hara una simulacion
-
-const SEED_ADMIN = {
-
-    rut: "11.111.111-1",
-    passwordHash: hashPassword("admin1234"),
-    fullName: "Administrador Principal",
-    email: "admin@compraya.cl",
-    phone: "+56911111111",
-    birthDate: "01/01/1980",
-    roles: ["administrador"],
-    role: "administrador"
-
-};
-
 function withRoles(user) {
-
-    const list = Array.isArray(user.roles) && user.roles.length > 0 ? user.roles : [user.role];
+    const list = Array.isArray(user.roles) && user.roles.length > 0
+        ? user.roles
+        : [user.role];
 
     const roles = ROLE_PRIORITY.filter((r) => list.includes(r));
-
     const finalRoles = roles.length > 0 ? roles : ["comprador"];
 
     return { ...user, roles: finalRoles, role: finalRoles[0] };
-
 }
 
 const phoneKey = (v) => {
-
     const d = String(v ?? "").replace(/\D/g, "");
-
     return d.length > 9 && d.startsWith("56") ? d.slice(2) : d;
-
 };
 
 const emailKey = (v) => String(v ?? "").trim().toLowerCase();
 
-//las cuentas antiguas guardaban un solo telefono
-
 const userPhones = (u) => u.phones ?? (u.phone ? [u.phone] : []);
 
-//busca si el correo o algun telefono ya lo usa otra cuenta
-
 export function findContactConflict(users, { rut, email, phones = [] }) {
-
     const others = users.filter((u) => u.rut !== rut);
 
     if (email && others.some((u) => emailKey(u.email) === emailKey(email))) {
-
-        return { field: "email", error: "Este correo ya está registrado en otra cuenta." };
-
+        return {
+            field: "email",
+            error: "Este correo ya está registrado en otra cuenta."
+        };
     }
 
     for (const phone of phones) {
-
         if (!phoneKey(phone)) continue;
 
-        if (others.some((u) => userPhones(u).some((p) => phoneKey(p) === phoneKey(phone)))) {
-
-            return { field: "phones", value: phone, error: "Este teléfono ya está registrado en otra cuenta." };
-
+        if (others.some((u) =>
+            userPhones(u).some((p) => phoneKey(p) === phoneKey(phone))
+        )) {
+            return {
+                field: "phones",
+                value: phone,
+                error: "Este teléfono ya está registrado en otra cuenta."
+            };
         }
-
     }
 
     return null;
-
-}
-
-function loadUsers() {
-
-    try {
-
-        const raw = localStorage.getItem(USERS_KEY);
-
-        const stored = raw ? JSON.parse(raw) : [];
-
-        //las cuentas antiguas tenian la contraseña en texto plano
-
-        const users = stored
-
-            .map(({ password, ...u }) =>
-
-                password && !u.passwordHash ? { ...u, passwordHash: hashPassword(password) } : u
-
-            )
-
-            //la cuenta del administrador de prueba siempre tiene fecha de nacimiento
-
-            .map((u) => (u.rut === SEED_ADMIN.rut && !u.birthDate ? { ...u, birthDate: SEED_ADMIN.birthDate } : u))
-
-            .map(withRoles);
-
-        if (!users.some((u) => u.rut === SEED_ADMIN.rut)) {
-
-            users.push(withRoles(SEED_ADMIN));
-
-        }
-
-        return users;
-
-    }   catch {
-
-        return [withRoles(SEED_ADMIN)];
-
-    }
-
 }
 
 function loadSession() {
-
     try {
-
         const raw = localStorage.getItem(SESSION_KEY);
 
         if (!raw) return null;
@@ -131,258 +66,265 @@ function loadSession() {
         const { password, passwordHash, ...safeUser } = JSON.parse(raw);
 
         return withRoles(safeUser);
-
-    }   catch {
-
+    } catch {
         return null;
-
     }
-
 }
 
-export function AuthProvider({children}) {
+// Comunicacion con el servidor de la Raspberry
 
-    const [users, setUsers] = useState(loadUsers);
+async function apiRequest(endpoint, method = "GET", data) {
+  try {
+    const token = localStorage.getItem(TOKEN_KEY);
 
+    const response = await fetch(`${API_URL}${endpoint}`, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
+      },
+      ...(data !== undefined
+        ? { body: JSON.stringify(data) }
+        : {})
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      return {
+        ...result,
+        ok: false,
+        error: result.error || "Error en el servidor."
+      };
+    }
+
+    return result;
+
+  } catch (error) {
+    console.error("Error de conexión:", error);
+
+    return {
+      ok: false,
+      error: "No se pudo conectar con el servidor."
+    };
+  }
+}
+
+export function AuthProvider({ children }) {
+
+    const [users, setUsers] = useState([]);
     const [currentUser, setCurrentUser] = useState(loadSession);
 
-    useEffect(() => {
+    // Obtener usuarios desde la Raspberry
 
-        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    const refreshUsers = async () => {
+        const result = await apiRequest("/api/users");
 
-    }, [users]);
-
-    useEffect(() => {
-
-        if (currentUser) {
-
-            localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-
-        } else {
-
-            localStorage.removeItem(SESSION_KEY)
-
+        if (Array.isArray(result)) {
+            setUsers(result.map(withRoles));
         }
+    };
 
+    // Actualizar usuarios cada 3 segundos
+
+    useEffect(() => {
+        refreshUsers();
+
+        const interval = setInterval(refreshUsers, 3000);
+
+        return () => clearInterval(interval);
+    }, []);
+
+    // La sesion sigue siendo individual para cada navegador
+
+    useEffect(() => {
+        if (currentUser) {
+            localStorage.setItem(
+                SESSION_KEY,
+                JSON.stringify(currentUser)
+            );
+        } else {
+            localStorage.removeItem(SESSION_KEY);
+        }
     }, [currentUser]);
 
-    const register = ({rut, fullName, email, phones, addresses, password, birthDate}) => {
+    // Registrar usuario en el servidor
+
+    const register = async ({
+        rut,
+        fullName,
+        email,
+        phones,
+        addresses,
+        password,
+        birthDate
+    }) => {
 
         if (users.some((u) => u.rut === rut)) {
-
-            return {ok: false, field: "rut", error: "Ya existe una cuenta con ese RUT"};
-
+            return {
+                ok: false,
+                field: "rut",
+                error: "Ya existe una cuenta con ese RUT"
+            };
         }
 
         if (!isAdult(birthDate)) {
-
-            return {ok: false, field: "birthDate", error: "Debes ser mayor de 18 años para registrarte"};
-
+            return {
+                ok: false,
+                field: "birthDate",
+                error: "Debes ser mayor de 18 años para registrarte"
+            };
         }
 
-        const conflict = findContactConflict(users, {rut, email, phones});
-
-        if (conflict) return {ok: false, ...conflict};
-
-        const newUser = {
-
+        const conflict = findContactConflict(users, {
             rut,
-            fullName,
             email,
-            phones,
-            addresses,
-            birthDate,
-            phone: phones?.[0],
-            passwordHash: hashPassword(password),
-            roles: ["comprador"],
-            role: "comprador",
+            phones
+        });
 
-        };
+        if (conflict) return { ok: false, ...conflict };
 
-        setUsers((prev) => [...prev, newUser]);
+        const result = await apiRequest(
+            "/api/users/register",
+            "POST",
+            {
+                rut,
+                fullName,
+                email,
+                phones,
+                addresses,
+                password,
+                birthDate
+            }
+        );
 
-        const { passwordHash, ...safeUser } = newUser;
+        if (result.ok) {
+            await refreshUsers();
+        }
 
-        return {ok: true, user: safeUser};
-
+        return result;
     };
 
-    const login = (rut, password) => {
+    // Iniciar sesion consultando al servidor
 
-        const found = users.find((u) => u.rut === rut);
+    const login = async (rut, password) => {
 
-        if (!found || !checkPassword(password, found.passwordHash)) {
+        const result = await apiRequest(
+            "/api/auth/login",
+            "POST",
+            { rut, password }
+        );
 
-            return {ok: false, error: "RUT o contraseña incorrectos"};
+        if (!result.ok) return result;
 
+        if (result.user.birthDate && !isAdult(result.user.birthDate)) {
+            return {
+                ok: false,
+                error: "Debes ser mayor de 18 años para ingresar"
+            };
         }
-
-        //solo mayores de 18 las cuentas antiguas sin fecha entran pero deben completarla
-
-        if (found.birthDate && !isAdult(found.birthDate)) {
-
-            return {ok: false, error: "Debes ser mayor de 18 años para ingresar"};
-
-        }
-
-        const { passwordHash, ...safeUser } = found;
+        localStorage.setItem(TOKEN_KEY, result.token);
+        const safeUser = withRoles(result.user);
 
         setCurrentUser(safeUser);
 
-        return {ok: true, user: safeUser};
+        await refreshUsers();
 
+        return { ok: true, user: safeUser };
     };
 
-    const logout = () => setCurrentUser(null);
+    const logout = () => {
+      localStorage.removeItem(TOKEN_KEY);
+      setCurrentUser(null);
+    };
 
-    //asigna la lista completa de roles de una cuenta
+    // Funciones pendientes de conectar al servidor
 
     const changeUserRoles = (rut, roles) => {
-
-        const clean = ROLE_PRIORITY.filter((r) => roles.includes(r));
-
-        if (clean.length === 0) {
-
-            return {ok: false, error: "La cuenta debe tener al menos un rol."};
-
-        }
-
-        const target = users.find((u) => u.rut === rut);
-
-        const admins = users.filter((u) => u.roles?.includes("administrador"));
-
-        if (target?.roles?.includes("administrador") && !clean.includes("administrador") && admins.length <= 1) {
-
-            return {ok: false, error: "No se puede quitar el rol al único administrador."};
-
-        }
-
-        const apply = (u) => ({...u, roles: clean, role: clean[0]});
-
-        setUsers((prev) => prev.map((u) => (u.rut === rut ? apply(u) : u)));
-
-        setCurrentUser((prev) => (prev?.rut === rut ? apply(prev) : prev));
-
-        return {ok: true};
-
-    };
-
-    //se mantiene para no romper pantallas antiguas deja a la cuenta cn un solo rol
-
-    const changeUserRole = (rut, role) => changeUserRoles(rut, [role]);
-
-    const removeUser = (rut) => {
-
-        if (rut === currentUser?.rut) {
-
-            return {ok: false, error: "No puedes eliminar tu propia cuenta."};
-
-        }
-
-        //la cuenta principal se vuelve a crear sola al cargar la pagina asi q no se elimina
-
-        if (rut === SEED_ADMIN.rut) {
-
-            return {ok: false, error: "La cuenta del administrador principal no se puede eliminar."};
-
-        }
-
-        const target = users.find((u) => u.rut === rut);
-
-        if (target?.roles?.includes("administrador") && users.filter((u) => u.roles?.includes("administrador")).length <= 1) {
-
-            return {ok: false, error: "No se puede eliminar al único administrador."};
-
-        }
-
-        setUsers((prev) => prev.filter((u) => u.rut !== rut));
-
-        return {ok: true};
-
-    };
-
-    //actualiza solo los datos q lleguen
-
-    const updateProfile = (rut, data) => {
-
-        const conflict = findContactConflict(users, {
-
-            rut,
-            email: data.email,
-            phones: data.phones ?? (data.phone ? [data.phone] : []),
-
-        });
-
-        if (conflict) return {ok: false, ...conflict};
-
-        const changes = { ...data };
-
-        if (data.phones) changes.phone = data.phones[0];
-
-        setUsers((prev) => prev.map((u) => (u.rut === rut ? { ...u, ...changes } : u)));
-
-        setCurrentUser((prev) => (prev?.rut === rut ? { ...prev, ...changes } : prev));
-
-        return { ok: true };
-
-    };
-
-    const addAdmin = ({rut, fullName, email, phone, password, birthDate}) => {
-
-        if (users.some((u) => u.rut === rut)) {
-
-            return {ok: false, field: "rut", error: "Ya existe una cuenta con ese RUT"};
-
-        }
-
-        const conflict = findContactConflict(users, {rut, email, phones: [phone]});
-
-        if (conflict) return {ok: false, ...conflict};
-
-        const newAdmin = {
-
-            rut,
-            fullName,
-            email,
-            phone,
-            birthDate,
-            passwordHash: hashPassword(password),
-            roles: ["administrador"],
-            role: "administrador",
-
+        return {
+            ok: false,
+            error: "La modificación de roles aún no está conectada al servidor."
         };
+    };
 
-        setUsers((prev) => [...prev, newAdmin]);
+    const changeUserRole = (rut, role) =>
+        changeUserRoles(rut, [role]);
 
-        const { passwordHash, ...safeAdmin } = newAdmin;
+// Eliminar usuario del servidor
+    const removeUser = async (rut) => {
+      const result = await apiRequest(
+        `/api/users/${encodeURIComponent(rut)}`,
+        "DELETE"
+       );
 
-        return {ok: true, user: safeAdmin};
+  if (result.ok) {
+    await refreshUsers();
+  }
 
+  return result;
+};
+
+// Actualizar usuario en el servidor
+const updateProfile = async (rut, data) => {
+  const conflict = findContactConflict(users, {
+    rut,
+    ...data
+  });
+
+  if (conflict) {
+    return { ok: false, ...conflict };
+  }
+
+  const result = await apiRequest(
+    `/api/users/${encodeURIComponent(rut)}`,
+    "PATCH",
+    data
+  );
+
+  if (result.ok) {
+    if (currentUser?.rut === rut) {
+      setCurrentUser(withRoles(result.user));
+    }
+
+    await refreshUsers();
+  }
+
+  return result;
+};
+
+    const addAdmin = (data) => {
+        return {
+            ok: false,
+            error: "La creación de administradores aún no está conectada al servidor."
+        };
     };
 
     return (
-
         <AuthContext.Provider
-
-            value={{users, currentUser, register, login, logout, changeUserRole, changeUserRoles, addAdmin, updateProfile, removeUser}}
-
-            >
-
-                {children}
-
-            </AuthContext.Provider>
-
+            value={{
+                users,
+                currentUser,
+                register,
+                login,
+                logout,
+                changeUserRole,
+                changeUserRoles,
+                addAdmin,
+                updateProfile,
+                removeUser
+            }}
+        >
+            {children}
+        </AuthContext.Provider>
     );
-
 }
 
-
 export function useAuth() {
-
     const ctx = useContext(AuthContext);
 
-    if (!ctx) throw new Error("useAuth debe usarse dentro de <Authprovider>");
+    if (!ctx) {
+        throw new Error("useAuth debe usarse dentro de <AuthProvider>");
+    }
 
-    return ctx
-
+    return ctx;
 }

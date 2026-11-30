@@ -391,155 +391,135 @@ export function findItem(id) {
 //publicaciones de los vendedores
 //los items de ejemplo de items siguen existiendo y se juntan con los publicados
 
-const PUBLICATIONS_KEY = "compraya_publicaciones";
+// ==========================================
+// PUBLICACIONES ALMACENADAS EN LA RASPBERRY
+// ==========================================
+
+const API_URL =
+    process.env.REACT_APP_API_URL ||
+    "http://192.168.228.161:5000";
+
+function publicationRequest(
+    endpoint,
+    method = "GET",
+    data
+) {
+    try {
+
+        const token = localStorage.getItem("compraya_token");
+
+        const xhr = new XMLHttpRequest();
+
+        xhr.open(
+            method,
+            `${API_URL}${endpoint}`,
+            false
+        );
+
+        xhr.setRequestHeader(
+            "Content-Type",
+            "application/json"
+        );
+
+        if (token) {
+            xhr.setRequestHeader(
+                "Authorization",
+                `Bearer ${token}`
+            );
+        }
+
+        xhr.send(
+            data !== undefined
+                ? JSON.stringify(data)
+                : null
+        );
+
+        if (xhr.status >= 200 && xhr.status < 300) {
+            return JSON.parse(xhr.responseText);
+        }
+
+        console.error(xhr.responseText);
+
+        return null;
+
+    } catch (error) {
+
+        console.error(error);
+
+        return null;
+    }
+}
+
+// Obtener publicaciones
 
 export function getPublications() {
 
-    try {
+    const result = publicationRequest(
+        "/api/publicaciones"
+    );
 
-        const raw = localStorage.getItem(PUBLICATIONS_KEY);
-
-        const parsed = raw ? JSON.parse(raw) : [];
-
-        return Array.isArray(parsed) ? parsed : [];
-
-    } catch {
-
-        return [];
-
-    }
-
+    return Array.isArray(result) ? result : [];
 }
 
-//devuelve false si el navegador no tiene espacio
-
-function savePublications(list) {
-
-    try {
-
-        localStorage.setItem(PUBLICATIONS_KEY, JSON.stringify(list));
-
-        return true;
-
-    } catch {
-
-        return false;
-
-    }
-
-}
+// Unir productos de ejemplo con publicaciones reales
 
 export function getAllItems() {
 
     return [...ITEMS, ...getPublications()];
-
 }
 
-//estas tres devuelven la lista de publicaciones actualizada o null si no se pudo guardar
+// Registrar publicacion
 
 export function addPublication(data) {
 
-    const sameType = getAllItems().filter((item) => item.tipo === data.tipo);
+    const sameType = getAllItems().filter(
+        item => item.tipo === data.tipo
+    );
 
-    const displayId = Math.max(0, ...sameType.map((item) => item.displayId ?? 0)) + 1;
+    const displayId = Math.max(
+        0,
+        ...sameType.map(item => item.displayId ?? 0)
+    ) + 1;
 
-    const publication = {
-
-        rating: 0,
-        reviews: 0,
-        images: [],
-        ...data,
-        id: `pub-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        displayId,
-        createdAt: new Date().toISOString(),
-
-    };
-
-    const next = [...getPublications(), publication];
-
-    return savePublications(next) ? next : null;
-
+    return publicationRequest(
+        "/api/publicaciones",
+        "POST",
+        {
+            ...data,
+            displayId
+        }
+    );
 }
+
+// Editar publicacion
 
 export function updatePublication(id, changes) {
 
-    const next = getPublications().map((p) => (p.id === id ? { ...p, ...changes } : p));
-
-    return savePublications(next) ? next : null;
-
+    return publicationRequest(
+        `/api/publicaciones/${encodeURIComponent(id)}`,
+        "PATCH",
+        changes
+    );
 }
+
+// Eliminar publicacion
 
 export function removePublication(id) {
 
-    const next = getPublications().filter((p) => p.id !== id);
-
-    return savePublications(next) ? next : null;
-
+    return publicationRequest(
+        `/api/publicaciones/${encodeURIComponent(id)}`,
+        "DELETE"
+    );
 }
 
-//cuando alguien compra baja el stock sin bajar de 0
+// Sincronizacion de stock pendiente
 
 export function decreaseStock(cartItems) {
-
-    const next = getPublications().map((p) => {
-
-        const lines = cartItems.filter((item) => item.id === p.id);
-
-        if (lines.length === 0) return p;
-
-        if (p.variants?.length) {
-
-            const variants = p.variants.map((v) => {
-
-                const sold = lines.filter((l) => l.variantId === v.id).reduce((sum, l) => sum + l.quantity, 0);
-
-                return { ...v, stock: Math.max(0, v.stock - sold) };
-
-            });
-
-            return { ...p, variants, stock: variants.reduce((sum, v) => sum + v.stock, 0) };
-
-        }
-
-        const sold = lines.reduce((sum, l) => sum + l.quantity, 0);
-
-        return typeof p.stock === "number" ? { ...p, stock: Math.max(0, p.stock - sold) } : p;
-
-    });
-
-    savePublications(next);
-
+    // Se implementara posteriormente.
 }
 
-//al cancelar o devolver un pedido el stock vuelve
-
 export function increaseStock(items) {
-
-    const next = getPublications().map((p) => {
-
-        const lines = items.filter((item) => item.id === p.id);
-
-        if (lines.length === 0) return p;
-
-        if (p.variants?.length) {
-
-            const variants = p.variants.map((v) => ({
-                ...v,
-                stock: v.stock + lines.filter((l) => l.variantId === v.id).reduce((sum, l) => sum + l.quantity, 0),
-            }));
-
-            return { ...p, variants, stock: variants.reduce((sum, v) => sum + v.stock, 0) };
-
-        }
-
-        const back = lines.reduce((sum, l) => sum + l.quantity, 0);
-
-        return typeof p.stock === "number" ? { ...p, stock: p.stock + back } : p;
-
-    });
-
-    savePublications(next);
-
+    // Se implementara posteriormente.
 }
 
 //ofertas por tiempo limitado vale todo el ultimo dia

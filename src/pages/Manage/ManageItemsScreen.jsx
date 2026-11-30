@@ -81,6 +81,23 @@ export default function ManageItemsScreen({ tipo }) {
         document.title = `CompraYa - ${title}`;
 
     }, [title]);
+    useEffect(() => {
+
+    const refreshPublications = () => {
+        setPublications(getPublications());
+    };
+
+    refreshPublications();
+
+    const interval = setInterval(
+        refreshPublications,
+        3000
+    );
+
+    return () => clearInterval(interval);
+
+}, []);
+
 
     const rows = publications
 

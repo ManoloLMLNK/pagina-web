@@ -4,7 +4,7 @@ import MainTemplate from "../../components/templates/MainTemplate/MainTemplate";
 import EmpresaFormDialog from "../../components/organisms/EmpresaFormDialog/EmpresaFormDialog";
 import { useAuth } from "../../context/AuthContext";
 import { getPublications } from "../../data/catalog";
-import { useStoredList } from "../../hooks/useStoredList";
+import { useEmpresas } from "../../hooks/useEmpresas";
 import { sameRut } from "../../utils/rutMatch";
 import "../../styles/Admin.css";
 
@@ -39,7 +39,7 @@ export default function MyCompanyScreen() {
 
     const { currentUser } = useAuth();
 
-    const { items: empresas, updateItem } = useStoredList("compraya_empresas");
+    const { items: empresas, updateItem } = useEmpresas();
 
     //la empresa q se esta editando
 
@@ -81,7 +81,7 @@ export default function MyCompanyScreen() {
 
     //el emprendedor edita los datos de su empresa pero no puede dejar de ser el emprendedor
 
-    const handleSave = (data) => {
+    const handleSave = async (data) => {
 
         if (!editing || !isOwner(editing)) {
 
@@ -106,8 +106,11 @@ export default function MyCompanyScreen() {
             };
 
         }
+        const result = await updateItem(editing.id, data);
 
-        updateItem(editing.id, data);
+        if (!result.ok) {
+            return result;
+        }
 
         setSaved(true);
 

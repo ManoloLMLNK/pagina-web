@@ -135,7 +135,7 @@ export default function SettingsScreen() {
 
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
 
         e.preventDefault();
 
@@ -163,7 +163,7 @@ export default function SettingsScreen() {
 
         }
 
-        const result = updateProfile(currentUser.rut, {
+        const result = await updateProfile(currentUser.rut, {
 
             fullName: values.fullName.trim(),
             email: values.email.trim(),

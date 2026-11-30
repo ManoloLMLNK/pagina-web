@@ -127,9 +127,27 @@ export default function CheckoutPanel ({anchorEl, onClose}) {
 
         };
 
-        generateOrderPDF(newOrder);
+        const result = saveOrder(
+            currentUser?.rut,
+            {
+              ...newOrder,
+              estado: "Recibido"
+            }
+        );
 
-        if (currentUser) saveOrder(currentUser.rut, { ...newOrder, estado: "Recibido" });
+        if (!result?.ok) {
+
+           alert(
+               result?.error ||
+               "No se pudo registrar la compra."
+            );
+
+            setLoading(false);
+
+            return;
+        }
+
+        generateOrderPDF(newOrder);
 
         setOrder(newOrder);
 

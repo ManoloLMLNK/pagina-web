@@ -9,6 +9,7 @@ import { useStoredList } from "../../hooks/useStoredList";
 import { matchesSearch } from "../../utils/search";
 import "../../styles/Admin.css";
 import { findContactConflict, useAuth } from "../../context/AuthContext";
+import { useEmpresas } from "../../hooks/useEmpresas";
 
 //las columnas de la tabla para quitar agregar o reordenar se edita esta lista
 
@@ -57,7 +58,7 @@ export default function ClientesScreen() {
 
     const { items: clientes, addItem, updateItem, removeItem } = useStoredList("compraya_clientes");
 
-    const { items: empresas } = useStoredList("compraya_empresas");
+    const { items: empresas } = useEmpresas();
 
     const [search, setSearch] = useState("");
 
@@ -201,7 +202,7 @@ export default function ClientesScreen() {
 
     const handleEdit = (row) => setEditing(buildEditValues(row, users));
 
-    const handleSaveEdit = (data) => {
+    const handleSaveEdit = async (data) => {
 
         //antes de guardar nada el correo y los telefonos no pueden ser de otra persona
 
@@ -227,7 +228,7 @@ export default function ClientesScreen() {
 
         if (account) {
 
-            const result = updateProfile(editing.rut, {
+            const result = await updateProfile(editing.rut, {
 
                 fullName: data.nombre,
                 email: data.correo,
@@ -279,7 +280,7 @@ export default function ClientesScreen() {
 
     const handleDelete = (cliente) => setToDelete(cliente);
 
-    const handleConfirmDelete = () => {
+    const handleConfirmDelete = async () => {
 
         if (!toDelete) return;
 
@@ -289,7 +290,7 @@ export default function ClientesScreen() {
 
         if (hasAccount) {
 
-            const result = removeUser(toDelete.rut);
+            const result = await removeUser(toDelete.rut);
 
             if (!result.ok) {
 

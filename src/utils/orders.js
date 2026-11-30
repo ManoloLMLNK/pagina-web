@@ -1,8 +1,62 @@
 import { increaseStock } from "../data/catalog";
 
-const PREFIX = "compraya_pedidos_";
+const API_URL =
+    process.env.REACT_APP_API_URL ||
+    "http://192.168.228.161:5000";
 
-const key = (rut) => `${PREFIX}${rut}`;
+function orderRequest(endpoint, method = "GET", data) {
+
+    try {
+
+        const token = localStorage.getItem("compraya_token");
+
+        const xhr = new XMLHttpRequest();
+
+        xhr.open(
+            method,
+            `${API_URL}${endpoint}`,
+            false
+        );
+
+        xhr.setRequestHeader(
+            "Content-Type",
+            "application/json"
+        );
+
+        if (token) {
+            xhr.setRequestHeader(
+                "Authorization",
+                `Bearer ${token}`
+            );
+        }
+
+        xhr.send(
+            data !== undefined
+                ? JSON.stringify(data)
+                : null
+        );
+
+        const result = JSON.parse(xhr.responseText);
+
+        if (xhr.status >= 200 && xhr.status < 300) {
+            return result;
+        }
+
+        return {
+            ok: false,
+            error: result.error || "Error en el servidor."
+        };
+
+    } catch (error) {
+
+        console.error(error);
+
+        return {
+            ok: false,
+            error: "No se pudo conectar con la Raspberry."
+        };
+    }
+}
 
 //los estados por los q pasa un pedido en orden
 
@@ -36,56 +90,39 @@ export const refundedAmount = (order) => order.reembolso?.monto ?? 0;
 
 export function getOrders(rut) {
 
-    try {
+    if (!rut) return [];
 
-        const raw = localStorage.getItem(key(rut));
+    const result = orderRequest(
+        `/api/pedidos/${encodeURIComponent(rut)}`
+    );
 
-        const parsed = raw ? JSON.parse(raw) : [];
-
-        return Array.isArray(parsed) ? parsed : [];
-
-    } catch {
-
-        return [];
-
-    }
-
+    return Array.isArray(result) ? result : [];
 }
 
 function saveOrders(rut, list) {
 
-    try {
+    // Los cambios de estado y devoluciones
+    // se implementaran despues.
 
-        localStorage.setItem(key(rut), JSON.stringify(list));
-
-        return true;
-
-    } catch {
-
-        return false;
-
-    }
-
+    return false;
 }
 
 //el pedido mas nuevo queda primero y parte cn su historial de estados
 
 export function saveOrder(rut, order) {
 
-    const estado = order.estado ?? ORDER_STATES[0];
+    if (!rut) {
+        return {
+            ok: false,
+            error: "Debes iniciar sesión."
+        };
+    }
 
-    const full = {
-
-        ...order,
-
-        estado,
-
-        historial: order.historial ?? [{ estado, fecha: new Date().toISOString() }],
-
-    };
-
-    saveOrders(rut, [full, ...getOrders(rut)]);
-
+    return orderRequest(
+        "/api/pedidos",
+        "POST",
+        order
+    );
 }
 
 //una compra cancelada no cuenta como compra
@@ -106,28 +143,11 @@ export function hasPurchased(rut, itemId) {
 
 export function getAllOrders() {
 
-    const all = [];
+    const result = orderRequest(
+        "/api/pedidos"
+    );
 
-    try {
-
-        for (let i = 0; i < localStorage.length; i++) {
-
-            const storageKey = localStorage.key(i);
-
-            if (storageKey && storageKey.startsWith(PREFIX)) {
-
-                const buyerRut = storageKey.slice(PREFIX.length);
-
-                getOrders(buyerRut).forEach((order) => all.push({ ...order, buyerRut }));
-
-            }
-
-        }
-
-    } catch {}
-
-    return all;
-
+    return Array.isArray(result) ? result : [];
 }
 
 //el vendedor de un pedido
