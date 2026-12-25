@@ -165,6 +165,51 @@ public class UsersController : BaseController
                 allowed.Add("empresaId");
                 allowed.Add("cargo");
             }
+            // Gestionar los roles de los usuarios
+            if (data.ContainsKey("roles") || data.ContainsKey("role"))
+            {
+                if (!IsAdmin(currentUser!))
+                {
+                    return Error(403, "Solo un administrador puede cambiar roles.");
+                }
+
+                if (rut == Text(currentUser, "rut") ||
+                    rut == "11.111.111-1" ||
+                    IsAdmin(user))
+                {
+                    return Error(403, "No puedes modificar los roles de esta cuenta.");
+                }
+
+                if (data["roles"] is not JsonArray requestedRoles)
+                {
+                    return Error(400, "Debes enviar una lista de roles.");
+                }
+
+                foreach (var requestedRole in requestedRoles)
+                {
+                    if (requestedRole?.ToString() != "comprador" &&
+                        requestedRole?.ToString() != "vendedor")
+                    {
+                        return Error(400, "Rol no permitido.");
+                    }
+                }
+
+                bool isSeller = requestedRoles.Any(
+                    r => r?.ToString() == "vendedor"
+                );
+
+                var newRoles = new JsonArray(
+                    JsonValue.Create("comprador")
+                );
+
+                if (isSeller)
+                {
+                    newRoles.Add(JsonValue.Create("vendedor"));
+                }
+
+                user["roles"] = newRoles;
+                user["role"] = isSeller ? "vendedor" : "comprador";
+            }
 
             DatabaseService.CopyFields(
                 user,

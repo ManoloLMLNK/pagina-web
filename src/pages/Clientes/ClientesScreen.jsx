@@ -139,15 +139,26 @@ export default function ClientesScreen() {
 
                                     type="checkbox"
                                     checked={roles.includes(r.value)}
-                                    disabled={isSelf}
-                                    onChange={(e) => {
+                                    disabled={
+                                        isSelf ||
+                                        roles.includes("administrador") ||
+                                        r.value !== "vendedor" ||
+                                        !(currentUser?.roles ?? [currentUser?.role])
+                                            .includes("administrador")
+                                    }
+                                    onChange={async (e) => {
+                                        const next = e.target.checked
+                                            ? [...roles, r.value]
+                                            : roles.filter((x) => x !== r.value);
 
-                                        const next = e.target.checked ? [...roles, r.value] : roles.filter((x) => x !== r.value);
+                                        const result = await changeUserRoles(
+                                            account.rut,
+                                            next
+                                        );
 
-                                        const result = changeUserRoles(account.rut, next);
-
-                                        if (!result.ok) setNotice(result.error);
-
+                                        if (!result.ok) {
+                                            setNotice(result.error);
+                                        }
                                     }}
 
                                 />{" "}
@@ -251,10 +262,20 @@ export default function ClientesScreen() {
 
             const roles = account.roles ?? [account.role];
 
-            if (data.empresaId && !roles.includes("vendedor")) {
+            if (
+                data.empresaId &&
+                !roles.includes("vendedor") &&
+                !roles.includes("administrador")
+            ) {
+                const roleResult = await changeUserRoles(
+                    editing.rut,
+                    [...roles, "vendedor"]
+                );
 
-                changeUserRoles(editing.rut, [...roles, "vendedor"]);
-
+                if (!roleResult.ok) {
+                    setNotice(roleResult.error);
+                    return;
+                }
             }
 
         }

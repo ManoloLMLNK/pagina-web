@@ -240,11 +240,18 @@ export function AuthProvider({ children }) {
 
     // Funciones pendientes de conectar al servidor
 
-    const changeUserRoles = (rut, roles) => {
-        return {
-            ok: false,
-            error: "La modificación de roles aún no está conectada al servidor."
-        };
+    const changeUserRoles = async (rut, roles) => {
+        const result = await apiRequest(
+            `/api/users/${encodeURIComponent(rut)}`,
+            "PATCH",
+            { roles }
+        );
+
+        if (result.ok) {
+            await refreshUsers();
+        }
+
+        return result;
     };
 
     const changeUserRole = (rut, role) =>
