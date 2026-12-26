@@ -1,24 +1,23 @@
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { colors, fonts, radius } from "../theme/theme";
 
-//campo de texto cn etiqueta y mensaje de error recibe las mismas props q TextInput
-
-export default function TextField({ label, error, style, right, ...inputProps }) {
+export default function TextField({ label, error, style, right, left, ...inputProps }) {
 
     return (
-        
+
         <View style={[styles.box, style]}>
         
             {label ? <Text style={styles.label}>{label}</Text> : null}
         
             <View style={[styles.field, error ? { borderColor: colors.error } : null]}>
         
+                {left}
+        
                 <TextInput
         
                     placeholderTextColor={colors.muted}
                     accessibilityLabel={label}
                     style={styles.input}
-                    
                     {...inputProps}
                 
                 />

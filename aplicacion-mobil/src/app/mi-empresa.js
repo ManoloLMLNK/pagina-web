@@ -1,15 +1,16 @@
-import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Stack, useRouter } from "expo-router";
 import Button from "../components/Button";
 import TextField from "../components/TextField";
+import PhoneField from "../components/PhoneField";
 import { useAuth } from "../context/AuthContext";
 import { getPublications } from "../data/catalog";
-import { stackHeader } from "../lib/headerOptions";
 import { useStoredList } from "../lib/useStoredList";
-import { colors, fonts, radius } from "../theme/theme";
 import { sameRut } from "../utils/rutMatch";
 import { isValidEmail, isValidPhone } from "../utils/validators";
+import { stackHeader } from "../lib/headerOptions";
+import { colors, fonts, radius } from "../theme/theme";
 
 //las empresas de la persona donde su RUT es el del emprendedor o donde un administrador la asigno cm empleada
 
@@ -63,11 +64,11 @@ export default function MiEmpresa() {
     
         if (editing.correo && !isValidEmail(editing.correo)) errs.correo = "Correo no válido.";
     
-        if (editing.telefono && !isValidPhone(editing.telefono)) errs.telefono = "Teléfono no válido (8 a 15 dígitos).";
+        if (editing.telefono && !isValidPhone(editing.telefono)) errs.telefono = "Escribe los 8 dígitos del número (después de +569).";
     
         if (editing.emprendedor?.correo && !isValidEmail(editing.emprendedor.correo)) errs.ownerCorreo = "Correo no válido.";
     
-        if (editing.emprendedor?.telefono && !isValidPhone(editing.emprendedor.telefono)) errs.ownerTelefono = "Teléfono no válido (8 a 15 dígitos).";
+        if (editing.emprendedor?.telefono && !isValidPhone(editing.emprendedor.telefono)) errs.ownerTelefono = "Escribe los 8 dígitos del número (después de +569).";
     
         if (Object.keys(errs).length > 0) return setErrors(errs);
 
@@ -109,7 +110,7 @@ export default function MiEmpresa() {
             
                 <TextField label="Correo" value={editing.correo ?? ""} onChangeText={setField("correo")} keyboardType="email-address" autoCapitalize="none" error={errors.correo} />
             
-                <TextField label="Teléfono" value={editing.telefono ?? ""} onChangeText={setField("telefono")} keyboardType="phone-pad" error={errors.telefono} />
+                <PhoneField value={editing.telefono ?? ""} onChange={setField("telefono")} error={errors.telefono} />
             
                 <TextField label="Página web" value={editing.paginaWeb ?? ""} onChangeText={setField("paginaWeb")} autoCapitalize="none" />
             
@@ -120,21 +121,21 @@ export default function MiEmpresa() {
                 <TextField label="Región" value={editing.region ?? ""} onChangeText={setField("region")} />
 
                 <Text style={styles.section}>Tu información en la empresa</Text>
-
+            
                 <TextField label="Cargo" value={o.cargo ?? ""} onChangeText={setOwner("cargo")} />
-
-                <TextField label="Teléfono" value={o.telefono ?? ""} onChangeText={setOwner("telefono")} keyboardType="phone-pad" error={errors.ownerTelefono} />
-
+            
+                <PhoneField value={o.telefono ?? ""} onChange={setOwner("telefono")} error={errors.ownerTelefono} />
+            
                 <TextField label="Correo" value={o.correo ?? ""} onChangeText={setOwner("correo")} keyboardType="email-address" autoCapitalize="none" error={errors.ownerCorreo} />
-
+            
                 <TextField label="Dirección" value={o.direccion ?? ""} onChangeText={setOwner("direccion")} />
 
                 <Button title="Guardar cambios" onPress={save} />
-
+            
                 <Button title="Cancelar" variant="outline" onPress={() => setEditing(null)} style={{ marginTop: 8 }} />
-
+            
             </ScrollView>
-
+        
         );
     
     }

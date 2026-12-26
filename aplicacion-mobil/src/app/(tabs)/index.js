@@ -12,16 +12,18 @@ import { colors, fonts, radius } from "../../theme/theme";
 
 export default function Home() {
 
+    "use no memo";
+    
     const router = useRouter();
-
+    
     const refresh = useFocusRefresh();
-
+    
     const [tipo, setTipo] = useState("productos");
 
     return (
-
+    
         <ScrollView
-
+    
             style={{ backgroundColor: colors.background }}
             contentContainerStyle={{ paddingBottom: 32 }}
             keyboardShouldPersistTaps="handled"

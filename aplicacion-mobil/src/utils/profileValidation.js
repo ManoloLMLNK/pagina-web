@@ -1,13 +1,13 @@
+import { isValidEmail, isValidPhone } from "./validators";
 import { birthDateError } from "./age";
 import { filledValues } from "./entries";
-import { isValidEmail, isValidPhone } from "./validators";
 
 const REQUIRED = "Campo obligatorio.";
 
 const phoneKey = (v) => {
-    
+
     const d = String(v ?? "").replace(/\D/g, "");
-    
+
     return d.length > 9 && d.startsWith("56") ? d.slice(2) : d;
 
 };
@@ -32,7 +32,7 @@ export function validateEntries(list, { required = true } = {}) {
     
         }
     
-        if (!isValidPhone(value)) errors[entry.id] = "Teléfono no válido (8 a 15 dígitos).";
+        if (!isValidPhone(value)) errors[entry.id] = "Escribe los 8 dígitos del número (después de +569).";
     
         else if (seen.has(phoneKey(value))) errors[entry.id] = "Este teléfono ya está agregado.";
     
@@ -73,5 +73,3 @@ export function validateProfile({ fullName, email, birthDate, phones }) {
 }
 
 export { filledValues };
-
-//PORQ SE GENERA UN ENTER CUANDO LE DOY A GUARDAR

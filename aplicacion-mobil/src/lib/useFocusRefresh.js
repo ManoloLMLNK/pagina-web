@@ -1,7 +1,8 @@
+import { useCallback, useEffect, useState } from "react";
 import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { subscribeStorage } from "./localStorageShim";
 
-//vuelve a dibujar la pantalla cada vez q se entra a ella devuelve una funcion para refrescar
+//vuelve a dibujar la pantalla cada vez q se entra a ella y tambien apenas cambia algo guardado
 
 export function useFocusRefresh() {
 
@@ -10,6 +11,8 @@ export function useFocusRefresh() {
     const refresh = useCallback(() => setVersion((v) => v + 1), []);
 
     useFocusEffect(refresh);
+
+    useEffect(() => subscribeStorage(refresh), [refresh]);
 
     return refresh;
 

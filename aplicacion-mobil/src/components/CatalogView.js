@@ -11,47 +11,48 @@ import ItemGrid from "./ItemGrid";
 import SearchBar from "./SearchBar";
 
 //catalogo de productos o servicios en cualquier nivel de categoria
-//tipo productos servicios
 
 export default function CatalogView({ tipo, path = [], showBreadcrumb = true }) {
 
+    "use no memo";
+    
     const router = useRouter();
-
+    
     const refresh = useFocusRefresh();
-
+    
     const [search, setSearch] = useState("");
 
     const trail = findPath(tipo, path);
-
+    
     if (!trail) return <Text style={styles.empty}>Esa categoría ya no existe.</Text>;
 
     const current = trail[trail.length - 1];
-
+    
     const label = TIPOS[tipo].label;
-
+    
     const tiles = current ? current.subcategories : getCategories(tipo);
-
+    
     const items = getItems({ tipo, path, search });
 
     const goTo = (ids) => router.push(`/catalogo/${[tipo, ...ids].join("/")}`);
 
     const segments = [
-
+    
         { label, onPress: () => goTo([]) },
-
+    
         ...trail.map((node, i) => ({ label: node.label, onPress: () => goTo(path.slice(0, i + 1)) })),
-
+    
     ];
 
     return (
-
+    
         <ScrollView
-
+    
             style={{ backgroundColor: colors.background }}
             contentContainerStyle={{ paddingBottom: 32 }}
             keyboardShouldPersistTaps="handled"
             refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} />}
-    
+        
         >
         
             <SearchBar placeholder={`Buscar ${label.toLowerCase()}`} onChangeText={setSearch} onSubmit={setSearch} />

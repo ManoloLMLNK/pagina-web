@@ -1,6 +1,6 @@
-//cotizaciones se guardan en el celular igual q lo demas
-
+//cotizaciones: se guardan en el celular igual q lo demas
 import { getAllItems } from "../data/catalog";
+import { notify } from "./notifications";
 
 const KEY = "compraya_cotizaciones";
 
@@ -74,9 +74,8 @@ function load() {
         
         });
 
-    
     if (JSON.stringify(list) !== JSON.stringify(stored)) save(list);
-    
+
     return list;
 
 }
@@ -107,6 +106,10 @@ export const getClientQuotes = (rut) => load().filter((q) => q.clientRut === rut
 
 export const getSellerQuotes = (rut) => load().filter((q) => q.sellerRut === rut).reverse();
 
+//todas las cotizaciones del sistema 
+
+export const getAllQuotes = () => load().reverse();
+
 //crea una cotizacion por cada vendedor de los productos elegidos
 
 export function requestQuotes(clientRut, selected, message) {
@@ -118,16 +121,26 @@ export function requestQuotes(clientRut, selected, message) {
     const created = sellers.map((sellerRut, i) => ({
 
         id: `${now.getTime()}${i}`,
+
         clientRut,
+
         sellerRut,
+
         message,
+
         estado: "Solicitada",
+
         createdAt: now.toISOString(),
+
         items: selected.filter((it) => it.sellerRut === sellerRut).map(({ id, name, price, quantity }) => ({ id, name, price, quantity })),
 
     }));
 
-    return save([...load(), ...created]) ? created.length : 0;
+    if (!save([...load(), ...created])) return 0;
+
+    created.forEach((q) => notify(q.sellerRut, "Recibiste una solicitud de cotización.", "/cotizaciones"));
+
+    return created.length;
 
 }
 
@@ -145,7 +158,7 @@ function change(id, canChange, changes) {
 
 //el vendedor responde cn sus precios
 
-export function answerQuote(id, sellerRut, prices, answer) {
+function answerQuoteRaw(id, sellerRut, prices, answer) {
 
     return change(
 
@@ -168,7 +181,7 @@ export function answerQuote(id, sellerRut, prices, answer) {
 
 //el cliente acepta solo si no ha vencido
 
-export function acceptQuote(id, clientRut) {
+function acceptQuoteRaw(id, clientRut) {
 
     return change(
 
@@ -179,5 +192,33 @@ export function acceptQuote(id, clientRut) {
         () => ({ estado: "Aceptada por el cliente", acceptedAt: new Date().toISOString() })
 
     );
+
+}
+
+//el vendedor responde se avisa al cliente
+
+export function answerQuote(id, sellerRut, prices, answer) {
+    
+    const ok = answerQuoteRaw(id, sellerRut, prices, answer);
+    
+    const quote = load().find((q) => q.id === id);
+    
+    if (ok && quote) notify(quote.clientRut, `Tu cotización #${id} fue respondida.`, "/cotizaciones");
+    
+    return ok;
+
+}
+
+//el cliente acepta se avisa al vendedor
+
+export function acceptQuote(id, clientRut) {
+    
+    const ok = acceptQuoteRaw(id, clientRut);
+    
+    const quote = load().find((q) => q.id === id);
+    
+    if (ok && quote) notify(quote.sellerRut, `El cliente aceptó la cotización #${id}.`, "/cotizaciones");
+    
+    return ok;
 
 }

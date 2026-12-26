@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { showToast } from "../lib/toast";
 import { colors, fonts } from "../theme/theme";
 import { formatCLP } from "../utils/currency";
 import { formatDate } from "../utils/dates";
@@ -32,7 +33,9 @@ export default function OrderActions({ order, buyerRut, isBuyer, isSeller, onCha
 
     const finish = (result) => {
     
-        if (!result.ok) return setError(result.error);
+        if (!result.ok) { setError(result.error); showToast(result.error, "error"); return; }
+    
+        showToast("Listo, el pedido se actualizó correctamente");
     
         open("");
     
@@ -42,7 +45,7 @@ export default function OrderActions({ order, buyerRut, isBuyer, isSeller, onCha
 
     const confirm = () => {
     
-        if (mode === "cancel") finish(cancelOrder(buyerRut, order.id, text));
+        if (mode === "cancel") finish(cancelOrder(buyerRut, order.id, text, isBuyer ? "comprador" : "vendedor"));
     
         if (mode === "return") finish(requestReturn(buyerRut, order.id, text));
     

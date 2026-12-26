@@ -5,13 +5,14 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import LoadingState from "../components/LoadingState";
+import ToastHost from "../components/ToastHost";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { CartProvider } from "../context/CartContext";
-import "../lib/localStorageShim"; //siempre primero para referenciarme de cual es cual xD
+import "../lib/localStorageShim"; //siempre primero
 import { initStorage } from "../lib/localStorageShim";
 import { homePathFor } from "../utils/homePath";
 
-//si ya hay sesion no tiene sentido ver el login ni el registro: manda a la persona a su inicio
+//si ya hay sesion no tiene sentido ver el login ni el registro manda a la persona a su inicio
 
 function AuthGate() {
     
@@ -60,11 +61,11 @@ function AuthGate() {
         }
         
         if (currentUser && inAuthScreen) router.replace(homePathFor(currentUser));
-    
+
     }, [ready, navReady, currentUser, segments, router]);
 
     //mientras se revisa la sesion guardada no se muestra nada
-    
+
     if (!ready) return <LoadingState message="Abriendo CompraYa..." />;
     
     return <Stack screenOptions={{ headerShown: false }} />;
@@ -98,13 +99,15 @@ export default function RootLayout() {
                 <CartProvider>
         
                     <AuthGate />
-        
+
+                    <ToastHost />
+
                 </CartProvider>
-        
+
             </AuthProvider>
-        
+
         </SafeAreaProvider>
-    
+
     );
 
 }

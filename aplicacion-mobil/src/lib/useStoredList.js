@@ -1,5 +1,6 @@
+import { useCallback, useEffect, useState } from "react";
 import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { subscribeStorage } from "./localStorageShim";
 
 //lista guardada en el celular cn funciones para agregar editar y eliminar
 
@@ -27,10 +28,14 @@ export function useStoredList(key) {
     
     useFocusEffect(useCallback(() => { setItems(read()); }, [key]));
 
+    //si otra pantalla cambia esta lista se lee de nuevo
+    
+    useEffect(() => subscribeStorage(() => setItems(read())), [key]);
+
     const save = (next) => {
-    
+        
         try { localStorage.setItem(key, JSON.stringify(next)); } catch {}
-    
+        
         setItems(next);
     
     };

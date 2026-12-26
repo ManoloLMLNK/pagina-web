@@ -29,18 +29,18 @@ export const getConversation = (rut, other) => load().filter((m) => isBetween(m,
 export function getContacts(rut) {
 
     const others = load()
-        
+
         .filter((m) => m.from === rut || m.to === rut)
-        
+    
         .map((m) => (m.from === rut ? m.to : m.from))
-        
+    
         .reverse();
     
     return [...new Set(others)];
 
 }
 
-export function sendMessage(from, to, text) {
+export function sendMessage(from, to, text, topic = null) {
 
     const clean = text.trim();
 
@@ -48,7 +48,7 @@ export function sendMessage(from, to, text) {
 
     try {
 
-        localStorage.setItem(KEY, JSON.stringify([...load(), { from, to, text: clean, date: new Date().toISOString() }]));
+        localStorage.setItem(KEY, JSON.stringify([...load(), { from, to, text: clean, date: new Date().toISOString(), ...(topic?.id ? { topic: { type: topic.type, id: String(topic.id), name: String(topic.name ?? "") } } : {}) }]));
 
         return true;
 

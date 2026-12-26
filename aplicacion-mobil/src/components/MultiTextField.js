@@ -1,15 +1,36 @@
-import { Ionicons } from "@expo/vector-icons";
+import { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, fonts } from "../theme/theme";
-import { addEntry, removeEntry, updateEntry } from "../utils/entries";
+import { Ionicons } from "@expo/vector-icons";
 import TextField from "./TextField";
+import PhoneFieldPrefix from "./PhoneFieldPrefix";
+import { addEntry, removeEntry, updateEntry } from "../utils/entries";
+import { PHONE_DIGITS, phoneDigits, toPhone } from "../utils/phone";
+import { colors, fonts } from "../theme/theme";
 
-//lista de casillas de texto cn boton para agregar y quitar
+//lista de casillas de texto con boton para agregar y quitar
 
 export default function MultiTextField({ label, entries, onChange, errors = {}, max = Infinity, addLabel = "Agregar otro", sanitize, ...inputProps }) {
 
-    return (
+    //cn teclado de telefono cada casilla es un telefono chileno
 
+    const isPhone = inputProps.keyboardType === "phone-pad";
+
+    //los telefonos guardados en otro formato se dejan en el formato correcto
+    
+    useEffect(() => {
+    
+        if (!isPhone) return;
+    
+        const fixed = entries.map((e) => (e.value && e.value !== toPhone(phoneDigits(e.value)) ? { ...e, value: toPhone(phoneDigits(e.value)) } : e));
+    
+        if (fixed.some((e, i) => e !== entries[i])) onChange(fixed);
+    
+    }, [entries.length]);
+
+    const phoneProps = isPhone ? { left: <PhoneFieldPrefix />, keyboardType: "number-pad", placeholder: "12345678", maxLength: PHONE_DIGITS } : {};
+
+    return (
+        
         <View style={styles.box}>
         
             {label ? <Text style={styles.label}>{label}</Text> : null}
@@ -21,10 +42,11 @@ export default function MultiTextField({ label, entries, onChange, errors = {}, 
                     <TextField
                 
                         style={styles.input}
-                        value={entry.value}
+                        value={isPhone ? phoneDigits(entry.value) : entry.value}
                         error={errors[entry.id]}
-                        onChangeText={(text) => onChange(updateEntry(entries, entry.id, sanitize ? sanitize(text) : text))}
+                        onChangeText={(text) => onChange(updateEntry(entries, entry.id, isPhone ? toPhone(text.replace(/\D/g, "").slice(0, PHONE_DIGITS)) : sanitize ? sanitize(text) : text))}
                         {...inputProps}
+                        {...phoneProps}
                     
                     />
                     
@@ -33,11 +55,8 @@ export default function MultiTextField({ label, entries, onChange, errors = {}, 
                         <Pressable
                         
                             onPress={() => onChange(removeEntry(entries, entry.id))}
-                            
                             accessibilityLabel={`Quitar ${label ?? "casilla"} ${index + 1}`}
-                            
                             hitSlop={8}
-                            
                             style={styles.remove}
                         
                         >

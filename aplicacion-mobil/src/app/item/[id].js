@@ -14,6 +14,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { TIPOS, activeOffer, basePrice, getItemById, getRelated, priceOf } from "../../data/catalog";
 import { stackHeader } from "../../lib/headerOptions";
+import { showToast } from "../../lib/toast";
 import { colors, fonts, radius } from "../../theme/theme";
 import { formatCLP } from "../../utils/currency";
 import { isoToDmy } from "../../utils/dates";
@@ -25,6 +26,8 @@ const variantName = (v) => v.label ?? v.name ?? ([v.color, v.size].filter(Boolea
 //detalle de una publicacion galeria precio variantes stock ficha tecnica y relacionados
 
 export default function ItemDetail() {
+    
+    "use no memo";
     
     const { id } = useLocalSearchParams();
     
@@ -45,6 +48,8 @@ export default function ItemDetail() {
 }
 
 function Detail({ item }) {
+
+    "use no memo";
 
     const variants = item.variants ?? [];
 
@@ -100,6 +105,8 @@ function Detail({ item }) {
     
             setNotice(result.message ?? "No se pudo agregar al carrito");
     
+            showToast(result.message ?? "No se pudo agregar al carrito", "error");
+    
             setTimeout(() => setNotice(""), 3500);
     
             return;
@@ -107,6 +114,8 @@ function Detail({ item }) {
         }
     
         setNotice(result.message ?? "");
+    
+        showToast("Agregado al carrito correctamente");
     
         setAdded(true);
     
@@ -225,7 +234,7 @@ function Detail({ item }) {
                     
                         <Pressable onPress={() => router.push(`/cotizaciones?item=${item.id}`)}><Text style={styles.link}>Solicitar cotización</Text></Pressable>
                     
-                        <Pressable onPress={() => router.push(`/mensajes?con=${item.sellerRut}&asunto=${encodeURIComponent(`Sobre ${item.name}: `)}`)}><Text style={styles.link}>Preguntar al vendedor</Text></Pressable>
+                        <Pressable onPress={() => router.push(`/mensajes?con=${item.sellerRut}&tipoTema=producto&temaId=${encodeURIComponent(item.id)}&tema=${encodeURIComponent(item.name)}`)}><Text style={styles.link}>Preguntar al vendedor</Text></Pressable>
                     
                     </View>
                 

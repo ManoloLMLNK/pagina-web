@@ -7,6 +7,7 @@ import SearchBar from "../../components/SearchBar";
 import { useAuth } from "../../context/AuthContext";
 import { TIPOS, categoryLabel, getPublications, removePublication } from "../../data/catalog";
 import { stackHeader } from "../../lib/headerOptions";
+import { showToast } from "../../lib/toast";
 import { useFocusRefresh } from "../../lib/useFocusRefresh";
 import { colors, fonts, radius } from "../../theme/theme";
 import { formatCLP } from "../../utils/currency";
@@ -17,13 +18,13 @@ import { matchesSearch } from "../../utils/search";
 const LOW_STOCK = 9;
 
 function StockBadge({ stock, prefix }) {
-
+    
     if (typeof stock !== "number") return null;
-
+    
     const [label, color] = stock === 0 ? ["Agotado", colors.error] : stock <= LOW_STOCK ? [`Quedan ${stock}`, colors.warning] : [`${stock} disponibles`, colors.success];
-
+    
     return (
-
+    
         <View style={[styles.badge, { backgroundColor: color }]}>
         
             <Text style={styles.badgeText}>{prefix ? `${prefix}: ` : ""}{label}</Text>
@@ -37,6 +38,8 @@ function StockBadge({ stock, prefix }) {
 //gestion el vendedor administra sus publicaciones
 
 export default function Administrar() {
+    
+    "use no memo";
     
     const { tipo: rawTipo } = useLocalSearchParams();
     
@@ -66,13 +69,19 @@ export default function Administrar() {
         
         .filter((p) => matchesSearch([p.name, p.sellerName ?? ""], search));
 
+    //se borra cn la publicacion completa
+    
     const confirmDelete = () => {
-
-        if (!toDelete) return;
         
-        const list = removePublication(toDelete.id);
+        const item = toDelete;
         
-        if (!list) setNotice("No se pudo eliminar. Intenta de nuevo.");
+        if (!item) return;
+        
+        const list = removePublication(String(item["id"]));
+        
+        if (!list) { setNotice("No se pudo eliminar. Intenta de nuevo."); showToast("No se pudo eliminar", "error"); }
+        
+        else showToast("Eliminado correctamente");
         
         setToDelete(null);
         
@@ -111,7 +120,7 @@ export default function Administrar() {
             {rows.map((p) => {
             
                 const own = p.sellerRut === currentUser.rut;
-                
+            
                 return (
                 
                     <View key={p.id} style={styles.card}>

@@ -8,6 +8,7 @@ import TextField from "../components/TextField";
 import { useAuth } from "../context/AuthContext";
 import { MAX_DEPTH, TIPOS, addPublication, getCategories, getItemPath, getPublications, updatePublication } from "../data/catalog";
 import { stackHeader } from "../lib/headerOptions";
+import { showToast } from "../lib/toast";
 import { colors, fonts, radius } from "../theme/theme";
 import { dmyInput, dmyToIso, isoToDmy, todayIso } from "../utils/dates";
 import { pickImages } from "../utils/images";
@@ -20,7 +21,31 @@ const STORAGE_ERROR = "No hay espacio para guardar. Prueba con menos fotos o con
 
 const LEVEL_LABELS = ["Categoría", "Subcategoría", "Subcategoría (nivel 3)", "Subcategoría (nivel 4)"];
 
-const EMPTY = { name: "", path: [], size: "", weight: "", color: "", material: "", ageRestriction: "18", duration: "", offerPercent: "", offerUntil: "", price: "", stock: "", description: "" };
+//medidas del producto cada eje cn su unidad
+
+const UNITS = [
+    
+    { value: "mm", label: "Milímetros (mm)" },
+    { value: "cm", label: "Centímetros (cm)" },
+    { value: "m", label: "Metros (m)" },
+
+];
+
+const AXES = [
+
+    { key: "ancho", label: "Ancho (X)" },
+    { key: "alto", label: "Alto (Y)" },
+    { key: "largo", label: "Largo (Z)" },
+
+];
+
+//materiales de ejemplo
+
+const MATERIALS = ["Madera", "Metal", "Plástico", "Vidrio", "Cerámica", "Cuero", "Algodón", "Acero inoxidable", "Aluminio", "Cartón"].map((m) => ({ value: m, label: m }));
+
+const sizeText = (v) => AXES.map((a) => `${a.label.split(" ")[0]} ${v[a.key]} ${v[`${a.key}Unit`]}`).join(" x ");
+
+const EMPTY = { name: "", path: [], ancho: "", anchoUnit: "cm", alto: "", altoUnit: "cm", largo: "", largoUnit: "cm", weight: "", color: "", material: "", ageRestriction: "18", duration: "", offerPercent: "", offerUntil: "", price: "", stock: "", description: "" };
 
 function toFormValues(p) {
 
@@ -30,7 +55,9 @@ function toFormValues(p) {
 
         name: p.name ?? "",
         path: getItemPath(p),
-        size: typeof p.size === "string" ? p.size : "",
+        ancho: String(p.dimensions?.ancho?.value ?? ""), anchoUnit: p.dimensions?.ancho?.unit ?? "cm",
+        alto: String(p.dimensions?.alto?.value ?? ""), altoUnit: p.dimensions?.alto?.unit ?? "cm",
+        largo: String(p.dimensions?.largo?.value ?? ""), largoUnit: p.dimensions?.largo?.unit ?? "cm",
         weight: String(p.weight ?? ""),
         color: p.color ?? "",
         material: p.material ?? "",
@@ -98,7 +125,7 @@ function validate(values, { isProduct, levels, variants, previousOffer }) {
 
         }
 
-        if (!values.size.trim()) errors.size = REQUIRED;
+        AXES.forEach((a) => { if (!(Number(values[a.key]) > 0)) errors[a.key] = "Ingresa una medida mayor a 0."; });
 
         if (!(Number(values.weight) > 0)) errors.weight = "Ingresa un peso mayor a 0.";
 
@@ -143,15 +170,15 @@ function validate(values, { isProduct, levels, variants, previousOffer }) {
 //formulario para publicar o editar un producto o servicio
 
 export default function Publicar() {
-    
+
     const { currentUser } = useAuth();
-    
+
     const router = useRouter();
-    
+
     const params = useLocalSearchParams();
-    
+
     const tipo = params.tipo === "servicios" ? "servicios" : "productos";
-    
+
     const editing = params.id ? getPublications().find((p) => p.id === String(params.id)) : null;
     
     const isProduct = tipo === "productos";
@@ -173,9 +200,9 @@ export default function Publicar() {
     if (!currentUser) return null;
 
     if (editing && editing.sellerRut !== currentUser.rut) {
-    
+        
         return (
-    
+        
             <View style={styles.center}>
             
                 <Stack.Screen options={stackHeader} />
@@ -263,13 +290,13 @@ export default function Publicar() {
             price: hasVariants ? Math.min(...cleanVariants.map((v) => v.price)) : Number(values.price),
             offer: values.offerPercent ? { percent: Number(values.offerPercent), until: dmyToIso(values.offerUntil) } : null,
             variants: cleanVariants,
-    
             ...(isProduct
     
                 ? {
     
                     stock: hasVariants ? cleanVariants.reduce((sum, v) => sum + v.stock, 0) : Number(values.stock),
-                    size: values.size.trim(),
+                    size: sizeText(values),
+                    dimensions: Object.fromEntries(AXES.map((a) => [a.key, { value: Number(values[a.key]), unit: values[`${a.key}Unit`] }])),
                     weight: Number(values.weight),
                     color: values.color.trim(),
                     material: values.material.trim(),
@@ -286,6 +313,8 @@ export default function Publicar() {
         const list = editing ? updatePublication(editing.id, data) : addPublication({ ...data, sellerRut: currentUser.rut, sellerName: currentUser.fullName });
 
         if (!list) return setErrors({ general: STORAGE_ERROR });
+
+        showToast(editing ? "Publicación actualizada correctamente" : "Publicación creada correctamente");
 
         router.back();
 
@@ -325,13 +354,35 @@ export default function Publicar() {
             
                 <>
                 
-                    <TextField label="Tamaño *" placeholder="Ej: 20 x 10 x 5 cm, o talla M" value={values.size} onChangeText={set("size")} error={errors.size} />
+                    <Text style={styles.sectionTitle}>Medidas *</Text>
                 
+                    {AXES.map((a) => (
+                
+                        <View key={a.key} style={{ marginBottom: 4 }}>
+                        
+                            <Text style={styles.axisLabel}>{a.label}</Text>
+                        
+                            <View style={styles.axisRow}>
+                        
+                                <View style={{ width: 160 }}>
+                        
+                                    <SelectField value={values[`${a.key}Unit`]} options={UNITS} onChange={set(`${a.key}Unit`)} placeholder="Unidad de medida" />
+                        
+                                </View>
+                        
+                                <TextField style={{ flex: 1 }} placeholder="Ej: 20" keyboardType="decimal-pad" value={values[a.key]} onChangeText={set(a.key, onlyDecimal)} error={errors[a.key]} />
+                        
+                            </View>
+                        
+                        </View>
+                    
+                    ))}
+                    
                     <TextField label="Peso (kg) *" placeholder="Ej: 0.5" keyboardType="decimal-pad" value={values.weight} onChangeText={set("weight", onlyDecimal)} error={errors.weight} />
-                
+                    
                     <TextField label="Color *" placeholder="Ej: Negro" value={values.color} onChangeText={set("color")} error={errors.color} />
-                
-                    <TextField label="Material principal *" placeholder="Ej: Plástico" value={values.material} onChangeText={set("material")} error={errors.material} />
+                    
+                    <SelectField label="Material principal *" value={values.material} options={values.material && !MATERIALS.some((m) => m.value === values.material) ? [...MATERIALS, { value: values.material, label: values.material }] : MATERIALS} onChange={set("material")} placeholder="Elige un material" error={errors.material} />
                 
                 </>
             
@@ -472,6 +523,10 @@ const styles = StyleSheet.create({
     error: { fontFamily: fonts.regular, fontSize: 12, color: colors.error, marginTop: 4 },
 
     section: { marginTop: 12, gap: 6 },
+
+    axisLabel: { fontFamily: fonts.semibold, fontSize: 13, color: colors.text, marginBottom: 4 },
+
+    axisRow: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
 
     sectionTitle: { fontFamily: fonts.semibold, fontSize: 14, color: colors.primary },
 

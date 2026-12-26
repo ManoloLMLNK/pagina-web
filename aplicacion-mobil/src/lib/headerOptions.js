@@ -13,7 +13,7 @@ export const stackHeader = {
 
     headerTitle: () => <HeaderLogo />,
 
-    headerTitleAlign: "left",
+    headerTitleAlign: "center",
 
     headerBackTitleVisible: false,
 

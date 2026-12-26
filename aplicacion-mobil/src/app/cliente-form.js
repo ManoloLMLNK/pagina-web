@@ -1,19 +1,20 @@
-import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
-import Button from "../components/Button";
+import { Stack, useRouter } from "expo-router";
 import FormScreen from "../components/FormScreen";
-import SelectField from "../components/SelectField";
 import TextField from "../components/TextField";
+import PhoneField from "../components/PhoneField";
+import SelectField from "../components/SelectField";
+import Button from "../components/Button";
 import { findContactConflict, useAuth } from "../context/AuthContext";
 import { REGIONES, getComunas } from "../data/chile";
-import { stackHeader } from "../lib/headerOptions";
 import { useStoredList } from "../lib/useStoredList";
-import { colors, fonts } from "../theme/theme";
 import { birthDateError } from "../utils/age";
 import { formatRut, isSuspiciousRut, isValidRut } from "../utils/rut";
 import { sanitizeName, sanitizePhone } from "../utils/text";
 import { formatDateInput, isValidEmail, isValidPhone } from "../utils/validators";
+import { stackHeader } from "../lib/headerOptions";
+import { colors, fonts } from "../theme/theme";
 
 const REQUIRED = "Campo obligatorio.";
 
@@ -41,7 +42,7 @@ function validate(v) {
 
     if (!v.telefono) err.telefono = REQUIRED;
 
-    else if (!isValidPhone(v.telefono)) err.telefono = "Ingrese un teléfono válido.";
+    else if (!isValidPhone(v.telefono)) err.telefono = "Escribe los 8 dígitos del número (después de +569).";
 
     if (v.correo.trim() && !isValidEmail(v.correo)) err.correo = "Ingrese un correo válido.";
 
@@ -96,9 +97,7 @@ export default function ClienteForm() {
         addItem({
     
             nombre: values.nombre.trim(), rut: values.rut, fechaNacimiento: values.fechaNacimiento, telefono: values.telefono,
-    
             correo: values.correo.trim(), region: REGIONES.find((r) => r.id === values.regionId).nombre, comuna: values.comuna,
-    
             direccion: values.direccion.trim(),
     
         });
@@ -121,7 +120,7 @@ export default function ClienteForm() {
         
             <TextField label="Fecha de nacimiento *" value={values.fechaNacimiento} onChangeText={set("fechaNacimiento", formatDateInput)} error={errors.fechaNacimiento} keyboardType="number-pad" placeholder="DD/MM/AAAA" />
         
-            <TextField label="Teléfono *" value={values.telefono} onChangeText={set("telefono", sanitizePhone)} error={errors.telefono} keyboardType="phone-pad" placeholder="Ej: +56994738390" />
+            <PhoneField label="Teléfono *" value={values.telefono} onChange={set("telefono")} error={errors.telefono} />
         
             <TextField label="Correo electrónico" value={values.correo} onChangeText={set("correo")} error={errors.correo} keyboardType="email-address" autoCapitalize="none" />
         

@@ -7,15 +7,18 @@ import TextField from "../components/TextField";
 import { useAuth } from "../context/AuthContext";
 import { getAllItems } from "../data/catalog";
 import { stackHeader } from "../lib/headerOptions";
+import { showToast } from "../lib/toast";
 import { colors, fonts, radius } from "../theme/theme";
 import { formatCLP } from "../utils/currency";
 import { dateLabel } from "../utils/names";
 import { generateQuotePDF } from "../utils/quotePdf";
-import { acceptQuote, answerQuote, getClientQuotes, getSellerQuotes, getStatus, getTotals, requestQuotes } from "../utils/quotes";
+import { acceptQuote, answerQuote, getAllQuotes, getClientQuotes, getSellerQuotes, getStatus, getTotals, requestQuotes } from "../utils/quotes";
 
 //cotizaciones el cliente pide precios el vendedor responde el cliente acepta y descarga el PDF
 
 export default function Cotizaciones() {
+    
+    "use no memo";
     
     const { currentUser, users } = useAuth();
     
@@ -27,16 +30,18 @@ export default function Cotizaciones() {
     
     const refresh = () => setTick((t) => t + 1);
 
+    //seleccion id a cantidad
+    
     const [selected, setSelected] = useState(() => (params.item ? { [String(params.item)]: 1 } : {}));
-
+    
     const [message, setMessage] = useState("");
-
+    
     const [notice, setNotice] = useState("");
 
     if (!currentUser) {
-
+    
         return (
-
+    
             <View style={styles.center}>
             
                 <Stack.Screen options={stackHeader} />
@@ -62,13 +67,19 @@ export default function Cotizaciones() {
     const mine = getClientQuotes(currentUser.rut);
     
     const received = isSeller ? getSellerQuotes(currentUser.rut) : [];
+    
+    //el administrador ve todas las cotizaciones del sistema
+    
+    const isAdmin = (currentUser.roles ?? [currentUser.role]).includes("administrador");
+    
+    const everyone = isAdmin ? getAllQuotes().filter((q) => q.clientRut !== currentUser.rut && !(isSeller && q.sellerRut === currentUser.rut)) : [];
 
     const toggle = (id) => setSelected((prev) => {
-    
+        
         const next = { ...prev };
-    
+        
         if (next[id]) delete next[id]; else next[id] = 1;
-    
+        
         return next;
     
     });
@@ -83,7 +94,7 @@ export default function Cotizaciones() {
     
         setNotice(count > 0 ? `Se enviaron ${count} solicitud${count > 1 ? "es" : ""}.` : "No se pudo enviar la solicitud.");
     
-        if (count > 0) { setSelected({}); setMessage(""); }
+        if (count > 0) { setSelected({}); setMessage(""); showToast("Cotización solicitada correctamente"); } else showToast("No se pudo enviar la solicitud", "error");
     
         refresh();
     
@@ -95,7 +106,7 @@ export default function Cotizaciones() {
     
             { text: "Cancelar", style: "cancel" },
     
-            { text: "Aceptar", onPress: () => { acceptQuote(q.id, currentUser.rut); refresh(); } },
+            { text: "Aceptar", onPress: () => { const ok = acceptQuote(q.id, currentUser.rut); showToast(ok ? "Cotización aceptada correctamente" : "No se pudo aceptar la cotización", ok ? "ok" : "error"); refresh(); } },
     
         ]);
     
@@ -106,6 +117,8 @@ export default function Cotizaciones() {
         const res = await generateQuotePDF(q, nameOf(q.clientRut), nameOf(q.sellerRut));
     
         if (!res.ok) Alert.alert("No se pudo crear el PDF", res.error);
+    
+        else showToast("PDF listo");
     
     };
 
@@ -174,6 +187,28 @@ export default function Cotizaciones() {
                 </QuoteCard>
             
             ))}
+
+            {isAdmin ? (
+            
+                <>
+                
+                    <Text style={styles.section}>Todas las cotizaciones</Text>
+                
+                    {everyone.length === 0 ? <Text style={styles.muted}>No hay otras cotizaciones.</Text> : null}
+                
+                    {everyone.map((q) => (
+                
+                        <QuoteCard key={q.id} quote={q} who={`Cliente: ${nameOf(q.clientRut)} · Vendedor: ${nameOf(q.sellerRut)}`}>
+                        
+                            {q.answeredAt ? <Button title="Descargar PDF" variant="outline" onPress={() => pdf(q)} /> : null}
+                        
+                        </QuoteCard>
+                    
+                    ))}
+                
+                </>
+            
+            ) : null}
 
             {isSeller ? (
             
@@ -249,7 +284,9 @@ function ReceivedQuote({ quote, who, sellerRut, onDone, onPdf }) {
 
         setError("");
 
-        answerQuote(quote.id, sellerRut, prices, answer.trim());
+        const ok = answerQuote(quote.id, sellerRut, prices, answer.trim());
+
+        showToast(ok ? "Cotización respondida correctamente" : "No se pudo responder", ok ? "ok" : "error");
 
         onDone();
 
@@ -262,7 +299,7 @@ function ReceivedQuote({ quote, who, sellerRut, onDone, onPdf }) {
             {canAnswer ? (
         
                 <View style={{ gap: 6 }}>
-                
+        
                     {quote.items.map((it) => (
                 
                         <TextField key={it.id} label={`Precio de ${it.name}`} value={prices[it.id]} onChangeText={(t) => setPrices((p) => ({ ...p, [it.id]: t.replace(/\D/g, "") }))} keyboardType="numeric" />

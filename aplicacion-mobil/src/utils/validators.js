@@ -4,9 +4,11 @@ export function isValidEmail(value) {
 
 }
 
+//telefono chileno completo +569 y 8 digitos
+
 export function isValidPhone(value) {
 
-    return /^\+?\d{8,15}$/.test(value);
+    return /^\+569\d{8}$/.test(String(value ?? "").trim());
 
 }
 

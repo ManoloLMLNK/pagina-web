@@ -1,17 +1,18 @@
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
-import Button from "../components/Button";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import FormScreen from "../components/FormScreen";
-import SelectField from "../components/SelectField";
 import TextField from "../components/TextField";
+import PhoneField from "../components/PhoneField";
+import SelectField from "../components/SelectField";
+import Button from "../components/Button";
 import { REGIONES, getComunas } from "../data/chile";
-import { stackHeader } from "../lib/headerOptions";
 import { useStoredList } from "../lib/useStoredList";
-import { colors, fonts } from "../theme/theme";
 import { formatRut, isSuspiciousRut, isValidRut } from "../utils/rut";
 import { sanitizeName, sanitizePhone } from "../utils/text";
 import { isValidEmail, isValidPhone, isValidWebsite } from "../utils/validators";
+import { stackHeader } from "../lib/headerOptions";
+import { colors, fonts } from "../theme/theme";
 
 const REQUIRED = "Campo obligatorio.";
 
@@ -34,11 +35,8 @@ function toValues(e) {
     return {
 
         nombre: e.nombre ?? "", rut: e.rut ?? "", paginaWeb: e.paginaWeb ?? "", telefono: e.telefono ?? "", correo: e.correo ?? "",
-
         direccion: e.direccion ?? "", regionId: REGIONES.find((r) => r.nombre === e.region)?.id ?? "", comuna: e.comuna ?? "", tipoBien: e.tipoBien ?? "",
-
         emprendedorNombre: e.emprendedor?.nombre ?? "", emprendedorRut: e.emprendedor?.rut ?? "", emprendedorDireccion: e.emprendedor?.direccion ?? "",
-
         emprendedorCargo: e.emprendedor?.cargo ?? "", emprendedorTelefono: e.emprendedor?.telefono ?? "", emprendedorCorreo: e.emprendedor?.correo ?? "",
 
     };
@@ -59,7 +57,7 @@ function validate(v) {
 
     if (v.paginaWeb.trim() && !isValidWebsite(v.paginaWeb)) err.paginaWeb = "Ingrese una página válida, por ejemplo www.empresa.cl.";
 
-    if (v.telefono && !isValidPhone(v.telefono)) err.telefono = "Ingrese un teléfono válido.";
+    if (v.telefono && !isValidPhone(v.telefono)) err.telefono = "Escribe los 8 dígitos del número (después de +569).";
 
     if (!v.correo.trim()) err.correo = REQUIRED;
 
@@ -83,7 +81,7 @@ function validate(v) {
 
     }
 
-    if (v.emprendedorTelefono && !isValidPhone(v.emprendedorTelefono)) err.emprendedorTelefono = "Ingrese un teléfono válido.";
+    if (v.emprendedorTelefono && !isValidPhone(v.emprendedorTelefono)) err.emprendedorTelefono = "Escribe los 8 dígitos del número (después de +569).";
 
     if (v.emprendedorCorreo.trim() && !isValidEmail(v.emprendedorCorreo)) err.emprendedorCorreo = "Ingrese un correo válido.";
 
@@ -144,15 +142,11 @@ export default function EmpresaForm() {
         const data = {
     
             nombre: values.nombre.trim(), rut: values.rut, paginaWeb: values.paginaWeb.trim(), telefono: values.telefono,
-    
             correo: values.correo.trim(), direccion: values.direccion.trim(), region: REGIONES.find((r) => r.id === values.regionId).nombre,
-    
             comuna: values.comuna, tipoBien: values.tipoBien,
-    
             emprendedor: {
     
                 nombre: values.emprendedorNombre.trim(), rut: values.emprendedorRut, direccion: values.emprendedorDireccion.trim(),
-    
                 cargo: values.emprendedorCargo.trim(), telefono: values.emprendedorTelefono, correo: values.emprendedorCorreo.trim(),
     
             },
@@ -183,7 +177,7 @@ export default function EmpresaForm() {
         
             <TextField label="Página web" value={values.paginaWeb} onChangeText={set("paginaWeb")} error={errors.paginaWeb} autoCapitalize="none" placeholder="Ej: www.empresa.cl" />
         
-            <TextField label="Teléfono" value={values.telefono} onChangeText={set("telefono", sanitizePhone)} error={errors.telefono} keyboardType="phone-pad" placeholder="Ej: +56994738390" />
+            <PhoneField value={values.telefono} onChange={set("telefono")} error={errors.telefono} />
         
             <TextField label="Correo electrónico *" value={values.correo} onChangeText={set("correo")} error={errors.correo} keyboardType="email-address" autoCapitalize="none" />
         
@@ -195,12 +189,11 @@ export default function EmpresaForm() {
             
             <SelectField label="Comuna *" value={values.comuna} options={getComunas(values.regionId).map((c) => ({ value: c, label: c }))}
             
-                error={errors.comuna} disabled={!values.regionId} placeholder={values.regionId ? "Seleccionar" : "Primero elige la región"}
-            
+                error={errors.comuna} disabled={!values.regionId} placeholder={values.regionId ? "Seleccionar" : "Primero elige la región"}    
                 onChange={(comuna) => { setValues((p) => ({ ...p, comuna })); setErrors((p) => ({ ...p, comuna: undefined })); }} />
             
             <SelectField label="Tipo de bien que ofrece *" value={values.tipoBien} options={TIPO_OPTIONS} error={errors.tipoBien}
-                
+            
                 onChange={(tipoBien) => { setValues((p) => ({ ...p, tipoBien })); setErrors((p) => ({ ...p, tipoBien: undefined })); }} />
 
             <Text style={section}>Información del emprendedor</Text>
@@ -219,7 +212,7 @@ export default function EmpresaForm() {
             
             <TextField label="Dirección" value={values.emprendedorDireccion} onChangeText={set("emprendedorDireccion")} />
             
-            <TextField label="Teléfono" value={values.emprendedorTelefono} onChangeText={set("emprendedorTelefono", sanitizePhone)} error={errors.emprendedorTelefono} keyboardType="phone-pad" />
+            <PhoneField value={values.emprendedorTelefono} onChange={set("emprendedorTelefono")} error={errors.emprendedorTelefono} />
             
             <TextField label="Correo electrónico" value={values.emprendedorCorreo} onChangeText={set("emprendedorCorreo")} error={errors.emprendedorCorreo} keyboardType="email-address" autoCapitalize="none" />
 

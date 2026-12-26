@@ -1,12 +1,12 @@
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import Button from "../components/Button";
 import { useAuth } from "../context/AuthContext";
+import { getContacts, getConversation, sendMessage } from "../utils/messages";
 import { stackHeader } from "../lib/headerOptions";
 import { colors, fonts, radius } from "../theme/theme";
 import { formatDateTime } from "../utils/dates";
-import { getContacts, getConversation, sendMessage } from "../utils/messages";
 
 const MAX = 500;
 
@@ -22,11 +22,20 @@ export default function Mensajes() {
 
     const con = params.con ? String(params.con) : "";
 
-    const asunto = params.asunto ? String(params.asunto) : "";
+    //de q producto o pedido se habla
 
+    const topicFromParams = params.temaId
+        
+        ? { type: params.tipoTema === "pedido" ? "order" : "item", id: String(params.temaId), name: String(params.tema ?? "") }
+        
+        : null;
+
+    
     const [selected, setSelected] = useState(con);
 
-    const [text, setText] = useState(asunto);
+    const [text, setText] = useState("");
+
+    const [topic, setTopic] = useState(topicFromParams);
 
     const [, setTick] = useState(0);
 
@@ -36,7 +45,7 @@ export default function Mensajes() {
 
     useEffect(() => { if (con) setSelected(con); }, [con]);
 
-    useEffect(() => { setText(asunto); }, [asunto]);
+    useEffect(() => { setTopic(topicFromParams); }, [params.temaId, params.tipoTema]); // eslint-disable-line react-hooks/exhaustive-deps
 
     if (!currentUser) {
 
@@ -61,10 +70,20 @@ export default function Mensajes() {
     const contacts = [...new Set([...(selected ? [selected] : []), ...getContacts(currentUser.rut)])].filter((r) => r !== currentUser.rut);
     
     const conversation = selected ? getConversation(currentUser.rut, selected) : [];
+    
+    //el tema q se muestra arriba el elegido o si no hay el del ultimo mensaje q tenga uno
+    
+    const lastTopic = [...conversation].reverse().find((m) => m.topic)?.topic ?? null;
+    
+    const shownTopic = topic ?? lastTopic;
+    
+    const topicKey = (t) => (t ? `${t.type}-${t.id}` : "");
+    
+    const openTopic = (t) => router.push(t.type === "order" ? "/pedidos" : `/item/${t.id}`);
 
     const send = () => {
     
-        if (!sendMessage(currentUser.rut, selected, text)) { setError("Escribe un mensaje para enviar."); return; }
+        if (!sendMessage(currentUser.rut, selected, text, topic)) { setError("Escribe un mensaje para enviar."); return; }
     
         setError("");
     
@@ -96,7 +115,7 @@ export default function Mensajes() {
                     
                         {contacts.map((rut) => (
                     
-                            <Pressable key={rut} onPress={() => { setSelected(rut); setError(""); }} style={[styles.chip, rut === selected && styles.chipOn]}>
+                            <Pressable key={rut} onPress={() => { setSelected(rut); setTopic(null); setError(""); }} style={[styles.chip, rut === selected && styles.chipOn]}>
                             
                                 <Text style={[styles.chipText, rut === selected && { color: "#fff" }]}>{nameOf(rut)}</Text>
                             
@@ -113,20 +132,49 @@ export default function Mensajes() {
             {selected ? (
             
                 <>
-                
                     <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={styles.chat} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}>
                 
-                        <Text style={styles.with}>Conversación con {nameOf(selected)}</Text>
+                        <View style={styles.headCard}>
                 
+                            <Text style={styles.with}>Conversación con {nameOf(selected)}</Text>
+                
+                            {shownTopic ? (
+                
+                                <Pressable onPress={() => openTopic(shownTopic)} accessibilityRole="link">
+                                
+                                    <Text style={styles.topic}>{shownTopic.type === "order" ? "Pedido" : "Producto"}: {shownTopic.name} ›</Text>
+                                
+                                </Pressable>
+                            
+                            ) : null}
+                            
+                            {topic ? (
+                            
+                                <Pressable onPress={() => setTopic(null)} accessibilityRole="button">
+                                
+                                    <Text style={styles.clear}>Quitar tema</Text>
+                                
+                                </Pressable>
+                            
+                            ) : null}
+                        
+                        </View>
+                        
                         {conversation.length === 0 ? <Text style={styles.muted}>Todavía no hay mensajes.</Text> : null}
-                
+                        
                         {conversation.map((m, i) => {
-                
+                        
                             const mine = m.from === currentUser.rut;
+                            
+                            //se avisa de q se habla cuando cambia el tema
+                            
+                            const showTag = m.topic && topicKey(m.topic) !== topicKey(conversation[i - 1]?.topic);
                             
                             return (
                             
                                 <View key={`${m.date}-${i}`} style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
+                                
+                                    {showTag ? <Text style={[styles.tag, mine && { color: "#e6e0f5" }]}>Sobre: {m.topic.name}</Text> : null}
                                 
                                     <Text style={[styles.bubbleText, mine && { color: "#fff" }]}>{m.text}</Text>
                                 
@@ -166,7 +214,7 @@ export default function Mensajes() {
                     </View>
                 
                 </>
-                
+            
             ) : (
             
                 <View style={styles.center}><Text style={styles.muted}>Elige una conversación.</Text></View>
@@ -197,7 +245,15 @@ const styles = StyleSheet.create({
 
     chat: { padding: 12, gap: 8 },
 
-    with: { fontFamily: fonts.semibold, fontSize: 13, color: colors.text, marginBottom: 4 },
+    headCard: { backgroundColor: colors.soft, borderRadius: radius.md, padding: 10, gap: 2, marginBottom: 4 },
+
+    with: { fontFamily: fonts.semibold, fontSize: 14, color: colors.text },
+
+    topic: { fontFamily: fonts.semibold, fontSize: 13, color: colors.primary },
+
+    clear: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted, marginTop: 2 },
+
+    tag: { fontFamily: fonts.semibold, fontSize: 11, color: colors.primary, marginBottom: 4 },
 
     bubble: { maxWidth: "80%", padding: 10, borderRadius: radius.md },
 

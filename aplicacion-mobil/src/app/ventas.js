@@ -10,6 +10,7 @@ import ShippingRates from "../components/ShippingRates";
 import TrackingForm from "../components/TrackingForm";
 import { useAuth } from "../context/AuthContext";
 import { stackHeader } from "../lib/headerOptions";
+import { showToast } from "../lib/toast";
 import { useFocusRefresh } from "../lib/useFocusRefresh";
 import { colors, fonts, radius } from "../theme/theme";
 import { formatCLP } from "../utils/currency";
@@ -50,17 +51,19 @@ export default function Ventas() {
     const rows = sales
         
         .filter((order) => stateFilter === "todos" || order.estado === stateFilter)
-        
+    
         .filter((order) => matchesSearch([String(order.id), buyerName(order)], search));
 
     const totalSold = sales.reduce((sum, order) => sum + (order.total ?? 0) - refundedAmount(order), 0);
 
     const changeStatus = (order, estado) => {
-        
+    
         const result = updateOrderStatus(order.buyerRut, order.id, estado);
-        
+    
         setNotice(result.ok ? "" : result.error);
-        
+    
+        showToast(result.ok ? `Estado actualizado a "${estado}". Se avisó al comprador.` : result.error, result.ok ? "ok" : "error");
+    
         refresh();
     
     };
@@ -131,7 +134,7 @@ export default function Ventas() {
                     
                         {isMine && order.buyerRut !== currentUser.rut ? (
                     
-                            <Pressable onPress={() => router.push(`/mensajes?con=${order.buyerRut}&asunto=${encodeURIComponent(`Sobre el pedido #${order.id}: `)}`)}>
+                            <Pressable onPress={() => router.push(`/mensajes?con=${order.buyerRut}&tipoTema=pedido&temaId=${encodeURIComponent(order.id)}&tema=${encodeURIComponent(`#${order.id} - ${(order.items ?? []).map((i) => i.name).join(", ")}`)}`)}>
                             
                                 <Text style={styles.link}>Escribir al comprador</Text>
                             
@@ -150,11 +153,11 @@ export default function Ventas() {
                         {order.requiereDespacho && order.estado !== CANCELLED && isMine ? <TrackingForm order={order} onSaved={refresh} /> : null}
 
                         <Text style={[styles.text, styles.bold, { marginTop: 6 }]}>{transactionStatus(order)}</Text>
-
+                        
                         {order.estado !== CANCELLED ? <OrderStatusTracker estado={order.estado} /> : <Text style={styles.text}>Cancelado</Text>}
 
                         {order.estado !== CANCELLED && isMine ? (
-
+                        
                             <SelectField label="Cambiar estado" value={order.estado} options={options} onChange={(s) => changeStatus(order, s)} />
                         
                         ) : null}

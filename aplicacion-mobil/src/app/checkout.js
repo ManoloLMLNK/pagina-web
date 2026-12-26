@@ -11,6 +11,7 @@ import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { decreaseStock } from "../data/catalog";
 import { stackHeader } from "../lib/headerOptions";
+import { showToast } from "../lib/toast";
 import { colors, fonts } from "../theme/theme";
 import { stringToAddress } from "../utils/addresses";
 import { formatDateTime } from "../utils/dates";
@@ -18,7 +19,7 @@ import { saveOrder } from "../utils/orders";
 import { PAYMENT_LABELS } from "../utils/payment";
 import { addressLabel, requiresShipping, shippingCost } from "../utils/shipping";
 
-//pago completo en pasos entrega metodo listo
+//pago completo en pasos entrega -> metodo -> listo
 
 export default function Checkout() {
     
@@ -42,10 +43,10 @@ export default function Checkout() {
     
     const [addressId, setAddressId] = useState("");
 
-    //en la cuenta las direcciones son texto; aqui se separan en calle, region y comuna
+    //en la cuenta las direcciones son texto aqui se separan en calle region y comuna
     
     const addresses = (currentUser?.addresses ?? [])
-    
+        
         .map((text, i) => ({ ...stringToAddress(text), id: String(i) }))
         
         .filter((a) => a.regionId && a.comuna);
@@ -135,7 +136,7 @@ export default function Checkout() {
         if (method === "transferencia") payment.transferCode = paymentData.transferCode;
 
         const newOrder = {
-        
+
             id: Math.floor(100000 + Math.random() * 900000),
             date: formatDateTime(new Date()),
             createdAt: new Date().toISOString(),
@@ -150,51 +151,53 @@ export default function Checkout() {
             sellerName: seller?.fullName ?? "",
             payment,
             paymentMethod: payment.label,
-        
+
         };
 
         saveOrder(currentUser.rut, { ...newOrder, estado: "Recibido" });
-        
+
         decreaseStock(items);
-        
+
         setOrder(newOrder);
-        
+
         clearCart();
-        
+
         setStep("success");
-    
+
+        showToast("Compra realizada correctamente");
+
     };
 
     const continueFromMethod = () => {
-    
+
         setError("");
-    
+
         if (method === "tarjeta") return setStep("card");
-    
+
         if (method === "transferencia") return setStep("transfer");
-    
+
         finishOrder();
-    
+
     };
 
     //simula el tiempo q tarda el pago
-    
+
     const pay = (paymentData) => {
-    
+
         setLoading(true);
-    
+
         setTimeout(() => {
-    
+
             setLoading(false);
-    
+
             finishOrder(paymentData);
-    
+
         }, 800);
-    
+
     };
 
     return (
-    
+
         <>
         
             <Stack.Screen options={stackHeader} />

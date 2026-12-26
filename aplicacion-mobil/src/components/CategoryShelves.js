@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { getCategories, getItems } from "../data/catalog";
+import { useFocusRefresh } from "../lib/useFocusRefresh";
 import { colors, fonts } from "../theme/theme";
 import ProductCard from "./ProductCard";
 
@@ -10,12 +11,18 @@ const LIMIT = 10;
 
 export default function CategoryShelves({ tipo, emptyMessage = "Todavía no hay publicaciones." }) {
     
+    "use no memo";
+    
     const router = useRouter();
+    
+    //se vuelve a dibujar apenas cambia algo guardado
+
+    useFocusRefresh();
 
     const shelves = getCategories(tipo)
-    
+        
         .map((cat) => ({ cat, items: getItems({ tipo, path: [cat.id] }) }))
-    
+        
         .filter((s) => s.items.length > 0);
 
     if (shelves.length === 0) return <Text style={styles.empty}>{emptyMessage}</Text>;
@@ -53,7 +60,7 @@ export default function CategoryShelves({ tipo, emptyMessage = "Todavía no hay 
                         ))}
                     
                     </ScrollView>
-
+                
                 </View>
             
             ))}

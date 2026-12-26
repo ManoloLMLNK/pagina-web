@@ -1,12 +1,12 @@
-import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, fonts, radius } from "../theme/theme";
-import { formatCLP } from "../utils/currency";
-import { orderDateText } from "../utils/dates";
+import { useRouter } from "expo-router";
+import OrderStatusTracker from "./OrderStatusTracker";
+import OrderActions from "./OrderActions";
 import { CANCELLED, orderSellerRut, transactionStatus } from "../utils/orders";
 import { paymentSummary } from "../utils/payment";
-import OrderActions from "./OrderActions";
-import OrderStatusTracker from "./OrderStatusTracker";
+import { formatCLP } from "../utils/currency";
+import { colors, fonts, radius } from "../theme/theme";
+import { orderDateText } from "../utils/dates";
 
 //un pedido del historial estado pago despacho seguimiento productos y acciones
 
@@ -56,7 +56,7 @@ export default function OrderCard({ order, buyerRut, isBuyer = true, onChange })
 
             {sellerRut && sellerRut !== buyerRut ? (
             
-                <Pressable onPress={() => router.push(`/mensajes?con=${sellerRut}&asunto=${encodeURIComponent(`Sobre el pedido #${order.id}: `)}`)}>
+                <Pressable onPress={() => router.push(`/mensajes?con=${sellerRut}&tipoTema=pedido&temaId=${encodeURIComponent(order.id)}&tema=${encodeURIComponent(`#${order.id} - ${(order.items ?? []).map((i) => i.name).join(", ")}`)}`)}>
                 
                     <Text style={styles.link}>Escribir al vendedor</Text>
                 
