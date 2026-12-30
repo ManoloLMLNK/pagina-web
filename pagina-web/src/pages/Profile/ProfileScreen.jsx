@@ -205,7 +205,7 @@ export default function ProfileScreen() {
 
                             <p>
 
-                                <Link to={`/mensajes?con=${orderSellerRut(order)}&asunto=${encodeURIComponent(`Sobre el pedido #${order.id}: `)}`}>Escribir al vendedor</Link>
+                                <Link to={`/mensajes?con=${orderSellerRut(order)}&tipoTema=pedido&temaId=${order.id}&tema=${encodeURIComponent(`#${order.id} - ${order.items.map((i) => i.name).join(", ")}`)}`}>Escribir al vendedor</Link>
 
                             </p>
 

@@ -1,7 +1,10 @@
+import { useEffect } from "react";
 import { IconButton, TextField } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
+import PhonePrefix from "../PhonePrefix/PhonePrefix";
 import { createEntry } from "../../../utils/entries";
+import { PHONE_DIGITS, phoneDigits, toPhone } from "../../../utils/phone";
 
 const BUTTON_SX = {
 
@@ -15,9 +18,9 @@ const BUTTON_SX = {
 };
 
 
-//un campo q se puede repetir (varios telefonos, varias direcciones)
-// cada casilla tiene un "+" q agrega otra casilla abajo sin limite
-//desde la segunda casilla tambien hay una "x" para eliminarla
+//un campo q se puede repetir
+//cada casilla tiene un + q agrega otra casilla abajo sin limite
+//desde la segunda casilla tambien hay una x para eliminarla
 
 export default function MultiTextField({
 
@@ -35,11 +38,31 @@ export default function MultiTextField({
 
 }) {
 
+    const isPhone = inputMode === "tel";
+
+    //los telefonos guardados en otro formato se dejan en el formato correcto
+
+    useEffect(() => {
+
+        if (!isPhone) return;
+
+        const fixed = entries.map((entry) => {
+
+            const normal = toPhone(phoneDigits(entry.value));
+
+            return entry.value && entry.value !== normal ? { ...entry, value: normal } : entry;
+
+        });
+
+        if (fixed.some((entry, i) => entry !== entries[i])) onChange(fixed);
+
+    }, [entries.length]);
+
     const handleEntryChange = (entryId) => (e) => {
 
         const raw = e.target.value;
 
-        const value = sanitize ? sanitize(raw) : raw;
+        const value = isPhone ? toPhone(raw.replace(/\D/g, "").slice(0, PHONE_DIGITS)) : sanitize ? sanitize(raw) : raw;
 
         onChange(entries.map((entry) => (entry.id === entryId ? { ...entry, value } : entry)));
 
@@ -66,10 +89,10 @@ export default function MultiTextField({
                     <TextField
 
                         id={`${id}-${entry.id}`}
-                        type={type}
-                        value={entry.value}
+                        type={isPhone ? "text" : type}
+                        value={isPhone ? phoneDigits(entry.value) : entry.value}
                         onChange={handleEntryChange(entry.id)}
-                        placeholder={placeholder}
+                        placeholder={isPhone ? "12345678" : placeholder}
                         error={Boolean(errors[entry.id])}
                         helperText={errors[entry.id]}
                         autoComplete="off"
@@ -77,13 +100,15 @@ export default function MultiTextField({
                         size="small"
                         slotProps={{
 
+                            ...(isPhone ? { input: { startAdornment: <PhonePrefix /> } } : {}),
+
                             htmlInput: {
 
-                                inputMode,
+                                inputMode: isPhone ? "numeric" : inputMode,
 
-                                maxLength,
+                                maxLength: isPhone ? PHONE_DIGITS : maxLength,
 
-                                //la primera casilla se lee con la etiqueta de arriba, las demas cn su numero
+                                //la primera casilla se lee cn la etiqueta de arriba las demas cn su numero
 
                                 "aria-label": index === 0 ? undefined : `${label} ${index + 1}`,
 

@@ -4,8 +4,9 @@ import MainTemplate from "../../components/templates/MainTemplate/MainTemplate";
 import { useAuth } from "../../context/AuthContext";
 import { getAllItems } from "../../data/catalog";
 import { formatCLP } from "../../utils/currency";
-import { acceptQuote, answerQuote, getClientQuotes, getSellerQuotes, getStatus, getTotals, requestQuotes } from "../../utils/quotes";
+import { acceptQuote, answerQuote, getAllQuotes, getClientQuotes, getSellerQuotes, getStatus, getTotals, requestQuotes } from "../../utils/quotes";
 import { generateQuotePDF } from "../../utils/quotePdf";
+import { showToast } from "../../utils/toast";
 
 const boxStyle = { border: "1px solid #ddd", borderRadius: 12, padding: 16, marginBottom: 16, background: "#fff" };
 
@@ -15,7 +16,7 @@ const textStyle = { display: "block", width: "100%", boxSizing: "border-box", ma
 
 //una cotizacion vista por el cliente o por el vendedor
 
-function QuoteCard({ quote, isSeller, userName, onAnswer, onAccept }) {
+function QuoteCard({ quote, isSeller, readOnly, who, userName, onAnswer, onAccept }) {
 
     const [prices, setPrices] = useState(() => Object.fromEntries(quote.items.map((it) => [it.id, it.price])));
 
@@ -37,7 +38,7 @@ function QuoteCard({ quote, isSeller, userName, onAnswer, onAccept }) {
 
             <p><strong>Cotización #{quote.id}</strong> — {status}</p>
 
-            <p>{isSeller ? `Cliente: ${userName(quote.clientRut)}` : `Vendedor: ${userName(quote.sellerRut)}`}</p>
+            <p>{who ?? (isSeller ? `Cliente: ${userName(quote.clientRut)}` : `Vendedor: ${userName(quote.sellerRut)}`)}</p>
 
             {quote.message && <p>Mensaje del cliente: {quote.message}</p>}
 
@@ -98,7 +99,7 @@ function QuoteCard({ quote, isSeller, userName, onAnswer, onAccept }) {
 
             )}
 
-            {!isSeller && status === "Respondida" && (
+            {!isSeller && !readOnly && status === "Respondida" && (
 
                 <button type="button" style={buttonStyle} onClick={() => onAccept(quote.id)}>Aceptar cotización</button>
 
@@ -156,11 +157,19 @@ export default function QuotesScreen() {
 
     const received = getSellerQuotes(rut);
 
+    //el administrador ve todas las cotizaciones del sistema
+
+    const isAdmin = currentUser.roles?.includes("administrador");
+
+    const everyone = isAdmin ? getAllQuotes().filter((q) => q.clientRut !== rut && q.sellerRut !== rut) : [];
+
     const userName = (r) => users.find((u) => u.rut === r)?.fullName ?? r;
 
     const refresh = (ok, text) => {
 
         setNotice(ok ? text : "No se pudo completar la acción.");
+
+        showToast(ok ? text : "No se pudo completar la acción.", ok ? "ok" : "error");
 
         setVersion((v) => v + 1);
 
@@ -251,6 +260,24 @@ export default function QuotesScreen() {
                     {received.map((q) => (
 
                         <QuoteCard key={q.id} quote={q} isSeller userName={userName} onAnswer={(id, prices, text) => refresh(answerQuote(id, rut, prices, text), "Cotización respondida.")} />
+
+                    ))}
+
+                </>
+
+            )}
+
+            {isAdmin && (
+
+                <>
+
+                    <h3 className="section-title">Todas las cotizaciones ({everyone.length})</h3>
+
+                    {everyone.length === 0 && <p>No hay otras cotizaciones.</p>}
+
+                    {everyone.map((q) => (
+
+                        <QuoteCard key={q.id} quote={q} readOnly who={`Cliente: ${userName(q.clientRut)} · Vendedor: ${userName(q.sellerRut)}`} userName={userName} />
 
                     ))}
 

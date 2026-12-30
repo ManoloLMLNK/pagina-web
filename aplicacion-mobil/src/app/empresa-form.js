@@ -1,18 +1,18 @@
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import Button from "../components/Button";
 import FormScreen from "../components/FormScreen";
-import TextField from "../components/TextField";
 import PhoneField from "../components/PhoneField";
 import SelectField from "../components/SelectField";
-import Button from "../components/Button";
+import TextField from "../components/TextField";
 import { REGIONES, getComunas } from "../data/chile";
-import { useStoredList } from "../lib/useStoredList";
-import { formatRut, isSuspiciousRut, isValidRut } from "../utils/rut";
-import { sanitizeName, sanitizePhone } from "../utils/text";
-import { isValidEmail, isValidPhone, isValidWebsite } from "../utils/validators";
 import { stackHeader } from "../lib/headerOptions";
+import { useStoredList } from "../lib/useStoredList";
 import { colors, fonts } from "../theme/theme";
+import { formatRut } from "../utils/rut";
+import { sanitizeName } from "../utils/text";
+import { isValidEmail, isValidPhone, isValidWebsite } from "../utils/validators";
 
 const REQUIRED = "Campo obligatorio.";
 
@@ -23,7 +23,6 @@ const TIPO_OPTIONS = ["Productos", "Servicios", "Productos y servicios"].map((t)
 const EMPTY = {
 
     nombre: "", rut: "", paginaWeb: "", telefono: "", correo: "", direccion: "", regionId: "", comuna: "", tipoBien: "",
-
     emprendedorNombre: "", emprendedorRut: "", emprendedorDireccion: "", emprendedorCargo: "", emprendedorTelefono: "", emprendedorCorreo: "",
 
 };
@@ -51,10 +50,6 @@ function validate(v) {
 
     if (!v.rut) err.rut = REQUIRED;
 
-    else if (!isValidRut(v.rut)) err.rut = "Ingrese un RUT válido.";
-
-    else if (isSuspiciousRut(v.rut)) err.rut = "Ingrese un RUT real, no uno de ejemplo.";
-
     if (v.paginaWeb.trim() && !isValidWebsite(v.paginaWeb)) err.paginaWeb = "Ingrese una página válida, por ejemplo www.empresa.cl.";
 
     if (v.telefono && !isValidPhone(v.telefono)) err.telefono = "Escribe los 8 dígitos del número (después de +569).";
@@ -72,14 +67,6 @@ function validate(v) {
     if (!v.emprendedorNombre.trim()) err.emprendedorNombre = REQUIRED;
 
     else if (v.emprendedorNombre.trim().split(/\s+/).length < 2) err.emprendedorNombre = "Ingrese nombre y apellido.";
-
-    if (v.emprendedorRut) {
-
-        if (!isValidRut(v.emprendedorRut)) err.emprendedorRut = "Ingrese un RUT válido.";
-
-        else if (isSuspiciousRut(v.emprendedorRut)) err.emprendedorRut = "Ingrese un RUT real, no uno de ejemplo.";
-
-    }
 
     if (v.emprendedorTelefono && !isValidPhone(v.emprendedorTelefono)) err.emprendedorTelefono = "Escribe los 8 dígitos del número (después de +569).";
 
@@ -189,7 +176,8 @@ export default function EmpresaForm() {
             
             <SelectField label="Comuna *" value={values.comuna} options={getComunas(values.regionId).map((c) => ({ value: c, label: c }))}
             
-                error={errors.comuna} disabled={!values.regionId} placeholder={values.regionId ? "Seleccionar" : "Primero elige la región"}    
+                error={errors.comuna} disabled={!values.regionId} placeholder={values.regionId ? "Seleccionar" : "Primero elige la región"}
+                
                 onChange={(comuna) => { setValues((p) => ({ ...p, comuna })); setErrors((p) => ({ ...p, comuna: undefined })); }} />
             
             <SelectField label="Tipo de bien que ofrece *" value={values.tipoBien} options={TIPO_OPTIONS} error={errors.tipoBien}
@@ -204,7 +192,7 @@ export default function EmpresaForm() {
             
             </Text>
             
-            <TextField label="Nombre *" value={values.emprendedorNombre} onChangeText={set("emprendedorNombre", sanitizeName)} error={errors.emprendedorNombre} placeholder="Ej: Juan Carlos Pérez" />
+            <TextField label="Nombre *" value={values.emprendedorNombre} onChangeText={set("emprendedorNombre", sanitizeName)} error={errors.emprendedorNombre} placeholder="Ej: Juan Jose" />
             
             <TextField label="RUT" value={values.emprendedorRut} onChangeText={set("emprendedorRut", formatRut)} error={errors.emprendedorRut} autoCapitalize="characters" />
             

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import MainTemplate from "../../components/templates/MainTemplate/MainTemplate";
 import { useAuth } from "../../context/AuthContext";
 import { getContacts, getConversation, sendMessage } from "../../utils/messages";
@@ -9,6 +9,12 @@ const boxStyle = { border: "1px solid #ddd", borderRadius: 12, padding: 16, marg
 const buttonStyle = { padding: "6px 14px", marginRight: 8, marginBottom: 8, border: "1px solid #5f4b8b", borderRadius: 999, background: "#fff", color: "#5f4b8b", cursor: "pointer" };
 
 const activeStyle = { ...buttonStyle, background: "#5f4b8b", color: "#fff" };
+
+const topicBoxStyle = { background: "#f4f3fb", border: "1px solid #ececf0", borderRadius: 8, padding: "8px 12px", margin: "0 0 12px", fontSize: "0.85rem" };
+
+const sameTopic = (a, b) => (a?.type ?? "") === (b?.type ?? "") && String(a?.id ?? "") === String(b?.id ?? "") && (a?.name ?? "") === (b?.name ?? "");
+
+//en la direccion cn rut de la otra persona
 
 export default function MessagesScreen() {
 
@@ -23,6 +29,10 @@ export default function MessagesScreen() {
     const [text, setText] = useState(params.get("asunto") ?? "");
 
     const [error, setError] = useState("");
+
+    //el tema viene de la direccion y se puede quitar
+
+    const [topicRemoved, setTopicRemoved] = useState(false);
 
     const [, setVersion] = useState(0);
 
@@ -54,11 +64,25 @@ export default function MessagesScreen() {
 
     const messages = valid ? getConversation(rut, other) : [];
 
+    const topicName = params.get("tema");
+
+    const topic = topicName && !topicRemoved
+        ? { type: params.get("tipoTema") === "pedido" ? "order" : "item", id: params.get("temaId") ?? "", name: topicName }
+        : null;
+
+    //los pedidos se ven en ventas o en el perfil
+
+    const roles = currentUser.roles ?? [currentUser.role];
+
+    const topicLink = topic ? (topic.type === "item" ? `/item/${topic.id}` : roles.includes("vendedor") || roles.includes("administrador") ? "/ventas" : "/perfil") : "";
+
     const openChat = (contact) => {
 
         setText("");
 
         setError("");
+
+        setTopicRemoved(false);
 
         setParams({ con: contact });
 
@@ -70,7 +94,7 @@ export default function MessagesScreen() {
 
         if (!text.trim()) return;
 
-        if (sendMessage(rut, other, text)) {
+        if (sendMessage(rut, other, text, topic)) {
 
             setText("");
 
@@ -112,11 +136,37 @@ export default function MessagesScreen() {
 
                     <h3 className="section-title">Chat con {userName(other)}</h3>
 
+                    {topic && (
+
+                        <div style={topicBoxStyle}>
+
+                            {topic.type === "item" ? "Producto" : "Pedido"}:{" "}
+
+                            <Link to={topicLink}><strong>{topic.name}</strong> ›</Link>
+
+                            {" "}
+
+                            <button type="button" onClick={() => setTopicRemoved(true)} style={{ border: "none", background: "none", color: "#7a7a80", cursor: "pointer", textDecoration: "underline", font: "inherit" }}>
+
+                                Quitar tema
+
+                            </button>
+
+                        </div>
+
+                    )}
+
                     {messages.length === 0 && <p>Escribe el primer mensaje.</p>}
 
                     {messages.map((m, i) => (
 
                         <div key={i} style={{ textAlign: m.from === rut ? "right" : "left", margin: "8px 0" }}>
+
+                            {m.topic && !sameTopic(m.topic, messages[i - 1]?.topic) && (
+
+                                <div style={{ fontSize: "0.75rem", color: "#5f4b8b", fontWeight: 600 }}>Sobre: {m.topic.name}</div>
+
+                            )}
 
                             <span style={{ display: "inline-block", maxWidth: "80%", padding: "8px 12px", borderRadius: 12, textAlign: "left", overflowWrap: "anywhere", background: m.from === rut ? "#ece7f6" : "#f2f2f2" }}>
 

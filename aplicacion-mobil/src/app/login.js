@@ -8,10 +8,10 @@ import PasswordField from "../components/PasswordField";
 import TextField from "../components/TextField";
 import { useAuth } from "../context/AuthContext";
 import { colors, fonts } from "../theme/theme";
-import { formatRut, isValidRut } from "../utils/rut";
+import { formatRut } from "../utils/rut";
 
 export default function Login() {
-    
+
     const { login } = useAuth();
     
     const [rut, setRut] = useState("");
@@ -28,8 +28,6 @@ export default function Login() {
     
         if (!rut.trim()) next.rut = "Campo obligatorio.";
     
-        else if (!isValidRut(rut)) next.rut = "RUT no válido.";
-    
         if (!password) next.password = "Campo obligatorio.";
     
         setErrors(next);
@@ -38,14 +36,16 @@ export default function Login() {
     
         if (Object.keys(next).length > 0) return;
 
+        //si sale bien lleva a la persona a su inicio
+    
         const result = login(rut, password);
     
         if (!result.ok) setFormError(result.error);
-
+    
     };
 
     return (
-        
+    
         <FormScreen>
         
             <Stack.Screen options={{ title: "Iniciar sesión" }} />
@@ -53,7 +53,7 @@ export default function Login() {
             <Brand subtitle="Ingresa para comprar y vender" />
 
             <TextField
-                
+        
                 label="RUT"
                 value={rut}
                 error={errors.rut}
@@ -66,7 +66,7 @@ export default function Login() {
             />
             
             <PasswordField
-                
+            
                 label="Contraseña"
                 value={password}
                 error={errors.password}
@@ -81,13 +81,13 @@ export default function Login() {
             <Button title="Ingresar" onPress={submit} />
 
             <View style={styles.footer}>
-                
+            
                 <Text style={styles.footerText}>¿No tienes cuenta?</Text>
-                
+            
                 <Link href="/registro" asChild>
-                
+            
                     <Pressable hitSlop={8}><Text style={styles.link}>Regístrate</Text></Pressable>
-                
+            
                 </Link>
             
             </View>

@@ -24,6 +24,8 @@ import QuotesScreen from "./pages/Quotes/QuotesScreen";
 import MessagesScreen from "./pages/Messages/MessagesScreen";
 import ReportsScreen from "./pages/Reports/ReportsScreen";
 import ModerationScreen from "./pages/Moderation/ModerationScreen";
+import NotificationsScreen from "./pages/Notifications/NotificationsScreen";
+import ToastHost from "./components/organisms/ToastHost/ToastHost";
 
 function App() {
 
@@ -37,6 +39,8 @@ function App() {
     
         <CartProvider>
     
+          <ToastHost />
+
           <BrowserRouter>
     
             <Routes>
@@ -92,6 +96,8 @@ function App() {
               <Route path="/reportes" element={<ProtectedRoute allowedRoles={["vendedor", "administrador"]}><ReportsScreen /></ProtectedRoute>} />
               <Route path="/moderacion" element={<ProtectedRoute allowedRoles={["vendedor", "administrador"]}><ModerationScreen /></ProtectedRoute>} />
               <Route path="/mensajes" element={<ProtectedRoute><MessagesScreen /></ProtectedRoute>} />
+
+              <Route path="/notificaciones" element={<ProtectedRoute><NotificationsScreen /></ProtectedRoute>} />
 
               <Route path="/cotizaciones" element={<ProtectedRoute><QuotesScreen /></ProtectedRoute>} />
 

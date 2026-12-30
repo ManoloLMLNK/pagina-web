@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { canCancel, canRequestReturn, cancelOrder, refundedAmount, requestReturn, resolveReturn } from "../../../utils/orders";
 import { formatCLP } from "../../../utils/currency";
+import { showToast } from "../../../utils/toast";
 
 const formatDate = (iso) => new Date(iso).toLocaleDateString("es-CL");
 
@@ -30,11 +31,15 @@ export default function OrderActions({ order, buyerRut, isBuyer, isSeller, onCha
 
             setError(result.error);
 
+            showToast(result.error, "error");
+
             return;
 
         }
 
         open("");
+
+        showToast("Listo, el pedido se actualizó correctamente");
 
         onChange();
 
@@ -42,7 +47,7 @@ export default function OrderActions({ order, buyerRut, isBuyer, isSeller, onCha
 
     const confirm = () => {
 
-        if (mode === "cancel") finish(cancelOrder(buyerRut, order.id, text));
+        if (mode === "cancel") finish(cancelOrder(buyerRut, order.id, text, isBuyer ? "comprador" : "vendedor"));
 
         if (mode === "return") finish(requestReturn(buyerRut, order.id, text));
 

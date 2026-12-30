@@ -16,6 +16,8 @@ export default function FormField({
     options,
     disabled = false,
     autoComplete = "off",
+    maxLength,
+    startAdornment,
 
 }) {
 
@@ -25,7 +27,13 @@ export default function FormField({
 
         ? { select: { displayEmpty: true } }
 
-        : { htmlInput: { inputMode, "aria-required": required || undefined } };
+        : {
+
+            htmlInput: { inputMode, maxLength, "aria-required": required || undefined },
+
+            ...(startAdornment ? { input: { startAdornment } } : {}),
+
+        };
 
 
     return (

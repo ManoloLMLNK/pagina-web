@@ -14,6 +14,7 @@ import { getReviewStats } from "../../../utils/reviews";
 import { activeOffer, basePrice, categoryLabel, getVariant, priceOf } from "../../../data/catalog";
 import { formatCLP } from "../../../utils/currency";
 import SellerRating from "../SellerRating/SellerRating";
+import { showToast } from "../../../utils/toast";
 
 //datos propios de productos y servicios
 
@@ -99,6 +100,8 @@ export default function ItemDetailView({ item, typeLabel }) {
 
             setNotice(result.message ?? "No se pudo agregar al carrito");
 
+            showToast(result.message ?? "No se pudo agregar al carrito", "error");
+
             setTimeout(() => setNotice(""), 3000);
 
             return;
@@ -106,6 +109,8 @@ export default function ItemDetailView({ item, typeLabel }) {
         }
 
         setNotice(result.message ?? "");
+
+        showToast("Agregado al carrito correctamente");
 
         setAdded(true);
 
@@ -326,7 +331,7 @@ export default function ItemDetailView({ item, typeLabel }) {
 
                             <Link to={`/cotizaciones?item=${item.id}`}>Solicitar cotización</Link>
 
-                            <Link to={`/mensajes?con=${item.sellerRut}&asunto=${encodeURIComponent(`Sobre ${item.name}: `)}`}>Preguntar al vendedor</Link>
+                            <Link to={`/mensajes?con=${item.sellerRut}&tipoTema=producto&temaId=${encodeURIComponent(item.id)}&tema=${encodeURIComponent(item.name)}`}>Preguntar al vendedor</Link>
 
                         </p>
 

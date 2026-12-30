@@ -6,7 +6,7 @@ import LoginBrand from "../../components/organisms/LoginBrand/LoginBrand";
 import RegisterForm from '../../components/molecules/RegisterForm/RegisterForm';
 import { createEntry, filledValues } from "../../utils/entries";
 import { addressToString, createAddress, filledAddresses, validateAddresses } from "../../utils/addresses";
-import { formatRut, isSuspiciousRut, isValidRut } from "../../utils/rut";
+import { formatRut } from "../../utils/rut";
 import { sanitizeName } from "../../utils/text";
 import { formatDateInput, isValidEmail, isValidPhone } from "../../utils/validators";
 import { birthDateError } from "../../utils/age";
@@ -63,10 +63,6 @@ function validate(values, phones, addresses) {
 
     if (!values.rut) errors.rut = REQUIRED;
 
-    else if (!isValidRut(values.rut)) errors.rut = "Ingrese un RUT válido.";
-
-    else if (isSuspiciousRut(values.rut)) errors.rut = "Ingrese un RUT real, no uno de ejemplo.";
-
     if (!values.fullName.trim()) errors.fullName = REQUIRED;
 
     else if (values.fullName.trim().split(/\s+/).length < 2) errors.fullName = "Ingrese su nombre y apellido.";
@@ -83,7 +79,7 @@ function validate(values, phones, addresses) {
 
         required: true,
         isValid: isValidPhone,
-        invalidMessage: "Ingrese un teléfono válido.",
+        invalidMessage: "Escribe los 8 dígitos del número (después de +569).",
         duplicateMessage: "Este teléfono ya está agregado.",
 
     });

@@ -1,5 +1,8 @@
 //mensajeria interna se guarda en el navegador igual q lo demas
 //hay una sola conversacion entre dos personas sirve antes y despues de la venta
+//cada mensaje puede llevar un tema el producto o el pedido del q se esta hablando
+
+import { notify } from "./notifications";
 
 const KEY = "compraya_mensajes";
 
@@ -41,7 +44,7 @@ export function getContacts(rut) {
 
 }
 
-export function sendMessage(from, to, text) {
+export function sendMessage(from, to, text, topic = null) {
 
     const clean = text.trim();
 
@@ -49,7 +52,11 @@ export function sendMessage(from, to, text) {
 
     try {
 
-        localStorage.setItem(KEY, JSON.stringify([...load(), { from, to, text: clean, date: new Date().toISOString() }]));
+        const message = { from, to, text: clean, date: new Date().toISOString(), ...(topic ? { topic } : {}) };
+
+        localStorage.setItem(KEY, JSON.stringify([...load(), message]));
+
+        notify(to, "Tienes un mensaje nuevo.", `/mensajes?con=${encodeURIComponent(from)}`);
 
         return true;
 

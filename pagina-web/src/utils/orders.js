@@ -1,4 +1,5 @@
 import { increaseStock } from "../data/catalog";
+import { notify } from "./notifications";
 
 const API_URL =
     process.env.REACT_APP_API_URL ||
@@ -76,7 +77,7 @@ export function transactionStatus(order) {
 
 }
 
-//solo se puede cancelar antes de que se envie
+//solo se puede cancelar antes de q se envie
 
 export const canCancel = (order) => ["Recibido", "En preparación"].includes(order.estado ?? "Recibido");
 
@@ -101,15 +102,15 @@ export function getOrders(rut) {
 
 function saveOrders(rut, list) {
 
-    // Los cambios de estado y devoluciones
-    // se implementaran despues.
+    //los cambios de estado y devoluciones
+    //se implementaran despues
 
     return false;
 }
 
 //el pedido mas nuevo queda primero y parte cn su historial de estados
 
-export function saveOrder(rut, order) {
+function saveOrderRaw(rut, order) {
 
     if (!rut) {
         return {
@@ -125,7 +126,7 @@ export function saveOrder(rut, order) {
     );
 }
 
-//una compra cancelada no cuenta como compra
+//una compra cancelada no cuenta cm compra
 
 export function hasPurchased(rut, itemId) {
 
@@ -200,7 +201,7 @@ const withHistory = (order, estado) => [
 
 //cambia el estado de un pedido del comprador y deja el cambio en su historial
 
-export function updateOrderStatus(buyerRut, orderId, estado) {
+function updateOrderStatusRaw(buyerRut, orderId, estado) {
 
     if (!ORDER_STATES.includes(estado)) return { ok: false, error: "Estado no válido." };
 
@@ -224,7 +225,7 @@ export function updateOrderStatus(buyerRut, orderId, estado) {
 
 //cancelar devuelve todo lo pagado y repone el stock
 
-export function cancelOrder(buyerRut, orderId, motivo) {
+function cancelOrderRaw(buyerRut, orderId, motivo) {
 
     let items = [];
 
@@ -266,7 +267,7 @@ export function cancelOrder(buyerRut, orderId, motivo) {
 
 //la devolucion es del pedido completo
 
-export function requestReturn(buyerRut, orderId, motivo) {
+function requestReturnRaw(buyerRut, orderId, motivo) {
 
     return changeOrder(buyerRut, orderId, (order) => {
 
@@ -286,7 +287,7 @@ export function requestReturn(buyerRut, orderId, motivo) {
 
 //el vendedor aprueba o rechaza al aprobar se reembolsa y se repone el stock
 
-export function resolveReturn(buyerRut, orderId, approve, respuesta = "") {
+function resolveReturnRaw(buyerRut, orderId, approve, respuesta = "") {
 
     let items = [];
 
@@ -327,6 +328,86 @@ export function resolveReturn(buyerRut, orderId, approve, respuesta = "") {
     });
 
     if (result.ok && approve) increaseStock(items);
+
+    return result;
+
+}
+
+//lo de abajo es lo mismo de arriba
+
+const findOrder = (buyerRut, orderId) => getOrders(buyerRut).find((o) => String(o.id) === String(orderId));
+
+//una compra nueva se avisa al vendedor
+
+export function saveOrder(rut, order) {
+
+    const result = saveOrderRaw(rut, order);
+
+    if (result?.ok) notify(orderSellerRut(order), `Nueva venta: pedido #${order.id}.`, "/ventas");
+
+    return result;
+
+}
+
+//el vendedor cambia el estado se avisa al comprador
+
+export function updateOrderStatus(buyerRut, orderId, estado) {
+
+    const before = findOrder(buyerRut, orderId);
+
+    const result = updateOrderStatusRaw(buyerRut, orderId, estado);
+
+    if (result.ok && before && before.estado !== estado) {
+
+        notify(buyerRut, `Tu pedido #${orderId} cambió a "${estado}".`, "/perfil");
+
+    }
+
+    return result;
+
+}
+
+//actor quien cancela se avisa a la otra parte
+
+export function cancelOrder(buyerRut, orderId, motivo, actor = "comprador") {
+
+    const before = findOrder(buyerRut, orderId);
+
+    const result = cancelOrderRaw(buyerRut, orderId, motivo);
+
+    if (result.ok && before) {
+
+        if (actor === "vendedor") notify(buyerRut, `El vendedor canceló tu pedido #${orderId}. Se te devolvió lo pagado.`, "/perfil");
+
+        else notify(orderSellerRut(before), `El comprador canceló el pedido #${orderId}.`, "/ventas");
+
+    }
+
+    return result;
+
+}
+
+//el comprador pide devolucion se avisa al vendedor
+
+export function requestReturn(buyerRut, orderId, motivo) {
+
+    const before = findOrder(buyerRut, orderId);
+
+    const result = requestReturnRaw(buyerRut, orderId, motivo);
+
+    if (result.ok && before) notify(orderSellerRut(before), `Solicitud de devolución del pedido #${orderId}.`, "/ventas");
+
+    return result;
+
+}
+
+//el vendedor responde la devolucion se avisa al comprador
+
+export function resolveReturn(buyerRut, orderId, approve, respuesta = "") {
+
+    const result = resolveReturnRaw(buyerRut, orderId, approve, respuesta);
+
+    if (result.ok) notify(buyerRut, `Tu devolución del pedido #${orderId} fue ${approve ? "aprobada y reembolsada" : "rechazada"}.`, "/perfil");
 
     return result;
 

@@ -10,6 +10,7 @@ import { formatCLP } from "../../utils/currency";
 import { matchesSearch } from "../../utils/search";
 import ShippingRates from "../../components/molecules/ShippingRates/ShippingRates";
 import TrackingForm from "../../components/molecules/TrackingForm/TrackingForm";
+import { showToast } from "../../utils/toast";
 import "../../styles/Admin.css";
 
 const inputStyle = {
@@ -69,6 +70,8 @@ export default function SalesScreen() {
         const result = updateOrderStatus(order.buyerRut, order.id, estado);
 
         setNotice(result.ok ? "" : result.error);
+
+        showToast(result.ok ? `Estado actualizado a "${estado}". Se avisó al comprador.` : result.error, result.ok ? "ok" : "error");
 
         setVersion((v) => v + 1);
 
@@ -173,7 +176,7 @@ export default function SalesScreen() {
 
                                             <div>
 
-                                                <Link to={`/mensajes?con=${order.buyerRut}&asunto=${encodeURIComponent(`Sobre el pedido #${order.id}: `)}`}>Escribir</Link>
+                                                <Link to={`/mensajes?con=${order.buyerRut}&tipoTema=pedido&temaId=${order.id}&tema=${encodeURIComponent(`#${order.id} - ${(order.items ?? []).map((i) => i.name).join(", ")}`)}`}>Escribir</Link>
 
                                             </div>
 

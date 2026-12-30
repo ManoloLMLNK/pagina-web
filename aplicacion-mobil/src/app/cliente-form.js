@@ -1,20 +1,20 @@
+import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
-import { Stack, useRouter } from "expo-router";
+import Button from "../components/Button";
 import FormScreen from "../components/FormScreen";
-import TextField from "../components/TextField";
 import PhoneField from "../components/PhoneField";
 import SelectField from "../components/SelectField";
-import Button from "../components/Button";
+import TextField from "../components/TextField";
 import { findContactConflict, useAuth } from "../context/AuthContext";
 import { REGIONES, getComunas } from "../data/chile";
-import { useStoredList } from "../lib/useStoredList";
-import { birthDateError } from "../utils/age";
-import { formatRut, isSuspiciousRut, isValidRut } from "../utils/rut";
-import { sanitizeName, sanitizePhone } from "../utils/text";
-import { formatDateInput, isValidEmail, isValidPhone } from "../utils/validators";
 import { stackHeader } from "../lib/headerOptions";
+import { useStoredList } from "../lib/useStoredList";
 import { colors, fonts } from "../theme/theme";
+import { birthDateError } from "../utils/age";
+import { formatRut } from "../utils/rut";
+import { sanitizeName } from "../utils/text";
+import { formatDateInput, isValidEmail, isValidPhone } from "../utils/validators";
 
 const REQUIRED = "Campo obligatorio.";
 
@@ -31,10 +31,6 @@ function validate(v) {
     else if (v.nombre.trim().split(/\s+/).length < 2) err.nombre = "Ingrese nombre y apellido.";
 
     if (!v.rut) err.rut = REQUIRED;
-
-    else if (!isValidRut(v.rut)) err.rut = "Ingrese un RUT válido.";
-
-    else if (isSuspiciousRut(v.rut)) err.rut = "Ingrese un RUT real, no uno de ejemplo.";
 
     const birth = birthDateError(v.fechaNacimiento);
 

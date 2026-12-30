@@ -6,13 +6,44 @@ import { fileToDataUrl } from "../../../utils/images";
 
 const MAX_IMAGES = 3;
 
+//medidas del producto cada eje cn su unidad
+
+const UNITS = [
+
+    { value: "mm", label: "Milímetros (mm)" },
+    { value: "cm", label: "Centímetros (cm)" },
+    { value: "m", label: "Metros (m)" },
+
+];
+
+const AXES = [
+
+    { key: "ancho", label: "Ancho (X)" },
+    { key: "alto", label: "Alto (Y)" },
+    { key: "largo", label: "Largo (Z)" },
+
+];
+
+//materiales de ejemplo
+
+const MATERIALS = ["Madera", "Metal", "Plástico", "Vidrio", "Cerámica", "Cuero", "Algodón", "Acero inoxidable", "Aluminio", "Cartón"].map((m) => ({ value: m, label: m }));
+
+//texto con las tres medidas ej ancho 20 cm x alto 10 cm x largo 5 cm
+
+const sizeText = (v) => AXES.map((a) => `${a.label.split(" ")[0]} ${v[a.key]} ${v[`${a.key}Unit`]}`).join(" x ");
+
 const REQUIRED = "Campo obligatorio.";
 
 const EMPTY_VALUES = {
 
     name: "",
     path: [],
-    size: "",
+    ancho: "",
+    anchoUnit: "cm",
+    alto: "",
+    altoUnit: "cm",
+    largo: "",
+    largoUnit: "cm",
     weight: "",
     color: "",
     material: "",
@@ -36,7 +67,12 @@ function toFormValues(publication) {
 
         name: publication.name ?? "",
         path: getItemPath(publication),
-        size: publication.size ?? "",
+        ancho: String(publication.dimensions?.ancho?.value ?? ""),
+        anchoUnit: publication.dimensions?.ancho?.unit ?? "cm",
+        alto: String(publication.dimensions?.alto?.value ?? ""),
+        altoUnit: publication.dimensions?.alto?.unit ?? "cm",
+        largo: String(publication.dimensions?.largo?.value ?? ""),
+        largoUnit: publication.dimensions?.largo?.unit ?? "cm",
         weight: String(publication.weight ?? ""),
         color: publication.color ?? "",
         material: publication.material ?? "",
@@ -82,7 +118,8 @@ function categoryLevels(tipo, path) {
 
 }
 
-//fecha de hoy como "aaaa-mm-dd"
+//fecha de hoy cm "dd-mm-aaaa"
+
 const todayISO = () => new Date().toLocaleDateString("en-CA");
 
 const inputStyle = { padding: 8, borderRadius: 8, border: "1px solid #ccc", font: "inherit", boxSizing: "border-box" };
@@ -117,7 +154,11 @@ function validate(values, { isProduct, levels, variants, previousOffer }) {
 
         }
         
-        if (!values.size.trim()) errors.size = REQUIRED;
+        AXES.forEach((a) => {
+
+            if (!(Number(values[a.key]) > 0)) errors[a.key] = "Ingrese una medida mayor a 0.";
+
+        });
         
         if (!(Number(values.weight) > 0)) errors.weight = "Ingrese un peso mayor a 0.";
         
@@ -145,7 +186,7 @@ function validate(values, { isProduct, levels, variants, previousOffer }) {
 
         if (!(percent >= 1 && percent <= 90)) errors.offerPercent = "Ingrese un descuento entre 1 y 90.";
 
-        //una oferta ya vencida se puede dejar como estaba
+        //una oferta ya vencida se puede dejar cm estaba
         
         if (!values.offerUntil || (values.offerUntil < todayISO() && values.offerUntil !== previousOffer?.until)) {
 
@@ -203,7 +244,7 @@ export default function PublicationFormDialog({ open, tipo, publication, onClose
 
         if (field === "price" || field === "stock" || field === "ageRestriction") value = onlyDigits(value);
 
-        if (field === "weight") value = onlyDecimal(value);
+        if (field === "weight" || AXES.some((a) => a.key === field)) value = onlyDecimal(value);
 
         setValues((prev) => ({ ...prev, [field]: value }));
 
@@ -331,7 +372,8 @@ export default function PublicationFormDialog({ open, tipo, publication, onClose
                 ? {
             
                     stock: hasVariants ? cleanVariants.reduce((sum, v) => sum + v.stock, 0) : Number(values.stock),
-                    size: values.size.trim(),
+                    size: sizeText(values),
+                    dimensions: Object.fromEntries(AXES.map((a) => [a.key, { value: Number(values[a.key]), unit: values[`${a.key}Unit`] }])),
                     weight: Number(values.weight),
                     color: values.color.trim(),
                     material: values.material.trim(),
@@ -440,10 +482,60 @@ export default function PublicationFormDialog({ open, tipo, publication, onClose
                 {isProduct ? (
 
                     <>
-                        {textField("size", "Tamaño", "Ej: 20 x 10 x 5 cm, o talla M")}
+                        <div style={{ gridColumn: "1 / -1" }}>
+
+                            <p style={{ margin: "0 0 8px" }}>Medidas *</p>
+
+                            {AXES.map((a) => (
+
+                                <div key={a.key} style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBottom: 8 }}>
+
+                                    <div style={{ width: 190, flexShrink: 0 }}>
+
+                                        <FormField
+                                            id={`pub-${a.key}-unit`}
+                                            label={`${a.label}: unidad`}
+                                            placeholder="Unidad de medida"
+                                            options={UNITS}
+                                            value={values[`${a.key}Unit`]}
+                                            onChange={handleChange(`${a.key}Unit`)}
+                                        />
+
+                                    </div>
+
+                                    <div style={{ flex: 1 }}>
+
+                                        <FormField
+                                            id={`pub-${a.key}`}
+                                            label={a.label}
+                                            required
+                                            inputMode="decimal"
+                                            placeholder="Ej: 20"
+                                            value={values[a.key]}
+                                            onChange={handleChange(a.key)}
+                                            error={errors[a.key]}
+                                        />
+
+                                    </div>
+
+                                </div>
+
+                            ))}
+
+                        </div>
+
                         {textField("weight", "Peso (kg)", "Ej: 0.5", "decimal")}
                         {textField("color", "Color", "Ej: Negro")}
-                        {textField("material", "Material principal", "Ej: Plástico")}
+                        <FormField
+                            id="pub-material"
+                            label="Material principal"
+                            required
+                            placeholder="Selecciona un material"
+                            options={values.material && !MATERIALS.some((m) => m.value === values.material) ? [...MATERIALS, { value: values.material, label: values.material }] : MATERIALS}
+                            value={values.material}
+                            onChange={handleChange("material")}
+                            error={errors.material}
+                        />
                     </>
 
                 ) : (

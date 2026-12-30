@@ -15,6 +15,7 @@ import { decreaseStock } from "../../../data/catalog";
 import DeliveryStep from "../DeliveryStep/DeliveryStep";
 import { addressLabel, requiresShipping, shippingCost } from "../../../utils/shipping";
 import { stringToAddress } from "../../../utils/addresses";
+import { showToast } from "../../../utils/toast";
 
 //aquui progtamamos la ventana flotante del metodo de pago, usara el mismo ancho del carrito
 
@@ -156,6 +157,8 @@ export default function CheckoutPanel ({anchorEl, onClose}) {
         clearCart();
 
         setStep("success");
+
+        showToast("Compra realizada correctamente");
 
     };
 

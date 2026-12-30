@@ -3,8 +3,10 @@ import FormDialog from "../FormDialog/FormDialog";
 import FormField from "../../molecules/FormField/FormField";
 import { REGIONES, getComunas, getRegion } from "../../../data/chile";
 import { birthDateError } from "../../../utils/age";
-import { formatRut, isSuspiciousRut, isValidRut } from "../../../utils/rut";
-import { sanitizeName, sanitizePhone } from "../../../utils/text";
+import { formatRut } from "../../../utils/rut";
+import { PHONE_DIGITS, phoneDigits, toPhone } from "../../../utils/phone";
+import PhonePrefix from "../../molecules/PhonePrefix/PhonePrefix";
+import { sanitizeName } from "../../../utils/text";
 import {
 
     formatDateInput,
@@ -42,10 +44,6 @@ function validate(values) {
 
     if (!values.rut) errors.rut = REQUIRED;
 
-    else if (!isValidRut(values.rut)) errors.rut = "Ingrese un RUT válido.";
-
-    else if (isSuspiciousRut(values.rut)) errors.rut = "Ingrese un RUT real, no uno de ejemplo.";
-
     //solo mayores de 18 igual q en el registro
 
     const birthError = birthDateError(values.fechaNacimiento);
@@ -54,7 +52,7 @@ function validate(values) {
 
     if (!values.telefono) errors.telefono = REQUIRED;
 
-    else if (!isValidPhone(values.telefono)) errors.telefono = "Ingrese un teléfono válido.";
+    else if (!isValidPhone(values.telefono)) errors.telefono = "Escribe los 8 dígitos del número (después de +569).";
 
     if (values.correo.trim() && !isValidEmail(values.correo)) {
 
@@ -98,7 +96,7 @@ export default function ClienteFormDialog({ open, onClose, onSave }) {
 
     }, [open]);
 
-    //devuelve una funcion distinta segun el campo y limpia lo que no se puede escribir
+    //devuelve una funcion distinta segun el campo y limpia lo q no se puede escribir
 
     const handleChange = (field) => (e) => {
 
@@ -108,7 +106,7 @@ export default function ClienteFormDialog({ open, onClose, onSave }) {
 
         if (field === "nombre") value = sanitizeName(value);
 
-        if (field === "telefono") value = sanitizePhone(value);
+        if (field === "telefono") value = toPhone(value.replace(/\D/g, "").slice(0, PHONE_DIGITS));
 
         if (field === "fechaNacimiento") value = formatDateInput(value);
 
@@ -225,10 +223,11 @@ export default function ClienteFormDialog({ open, onClose, onSave }) {
                     id="cliente-telefono"
                     label="Teléfono"
                     required
-                    type="tel"
-                    inputMode="tel"
-                    placeholder="Ej: +569 94738390"
-                    value={values.telefono}
+                    inputMode="numeric"
+                    placeholder="12345678"
+                    maxLength={PHONE_DIGITS}
+                    startAdornment={<PhonePrefix />}
+                    value={phoneDigits(values.telefono)}
                     onChange={handleChange("telefono")}
                     error={errors.telefono}
 

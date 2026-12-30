@@ -17,6 +17,7 @@ import {
 } from "../../data/catalog";
 import { formatCLP } from "../../utils/currency";
 import { matchesSearch } from "../../utils/search";
+import { showToast } from "../../utils/toast";
 import "../../styles/Admin.css";
 
 const STORAGE_ERROR = "No hay espacio para guardar. Prueba con menos fotos o con fotos más livianas.";
@@ -53,7 +54,7 @@ function StockBadge({ stock }) {
 
 }
 
-//pantalla de gestion: el vendedor administra sus publicaciones
+//pantalla de gestion el vendedor administra sus publicaciones
 //y el administrador ve todas y puede eliminar las inapropiadas
 
 export default function ManageItemsScreen({ tipo }) {
@@ -191,6 +192,8 @@ export default function ManageItemsScreen({ tipo }) {
 
         setPublications(list);
 
+        showToast(editing ? "Publicación actualizada correctamente" : "Publicación creada correctamente");
+
         return { ok: true };
 
     };
@@ -201,7 +204,13 @@ export default function ManageItemsScreen({ tipo }) {
 
             const list = removePublication(toDelete.id);
 
-            if (list) setPublications(list);
+            if (list) {
+
+                setPublications(list);
+
+                showToast("Eliminado correctamente");
+
+            }
 
             else setNotice("No se pudo eliminar. Intenta de nuevo.");
 

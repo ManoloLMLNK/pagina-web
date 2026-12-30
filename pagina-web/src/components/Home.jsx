@@ -9,7 +9,7 @@ import "./Home.css";
 import logo from "../assets/logo.png";
 import lupaIcon from "../assets/icons/lupa.png";
 import carritoIcon from "../assets/icons/carrito.png";
-import campanaIcon from "../assets/icons/campana.png";
+import NotificationsBell from "./organisms/NotificationsBell/NotificationsBell";
 import CheckoutPanel from "./organisms/CheckoutPanel/CheckoutPanel";
 import { getCategories, getItems } from "../data/catalog";
 
@@ -115,11 +115,7 @@ export default function Home() {
 
                 <div className = "account">
 
-                    <button className = "icon-button" aria-label = "Notificaciones">
-
-                        <img src = {campanaIcon} alt = "" style = {{width: 26, height: 26}} />
-
-                    </button>
+                    <NotificationsBell />
 
                     <AccountMenu currentUser = {currentUser} onLogout = {logout}/>
 

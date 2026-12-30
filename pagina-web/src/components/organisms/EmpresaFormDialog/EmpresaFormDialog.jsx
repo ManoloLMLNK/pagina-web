@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import FormDialog from "../FormDialog/FormDialog";
 import FormField from "../../molecules/FormField/FormField";
 import { REGIONES, getComunas, getRegion } from "../../../data/chile";
-import { formatRut, isSuspiciousRut, isValidRut } from "../../../utils/rut";
-import { sanitizeName, sanitizePhone } from "../../../utils/text";
+import { formatRut } from "../../../utils/rut";
+import { PHONE_DIGITS, phoneDigits, toPhone } from "../../../utils/phone";
+import PhonePrefix from "../../molecules/PhonePrefix/PhonePrefix";
+import { sanitizeName } from "../../../utils/text";
 import { isValidEmail, isValidPhone, isValidWebsite } from "../../../utils/validators";
 
 const EMPTY_VALUES = {
@@ -39,7 +41,7 @@ function toFormValues(empresa) {
         nombre: empresa.nombre ?? "",
         rut: empresa.rut ?? "",
         paginaWeb: empresa.paginaWeb ?? "",
-        telefono: empresa.telefono ?? "",
+        telefono: toPhone(phoneDigits(empresa.telefono)),
         correo: empresa.correo ?? "",
         direccion: empresa.direccion ?? "",
         regionId: REGIONES.find((r) => r.nombre === empresa.region)?.id ?? "",
@@ -49,7 +51,7 @@ function toFormValues(empresa) {
         emprendedorRut: empresa.emprendedor?.rut ?? "",
         emprendedorDireccion: empresa.emprendedor?.direccion ?? "",
         emprendedorCargo: empresa.emprendedor?.cargo ?? "",
-        emprendedorTelefono: empresa.emprendedor?.telefono ?? "",
+        emprendedorTelefono: toPhone(phoneDigits(empresa.emprendedor?.telefono)),
         emprendedorCorreo: empresa.emprendedor?.correo ?? "",
 
     };
@@ -62,7 +64,7 @@ const REQUIRED = "Campo obligatorio.";
 
 const TIPO_BIEN_OPTIONS = ["Productos", "Servicios", "Productos y servicios"].map((t) => ({ value: t, label: t }));
 
-// Devuelve un mensaje por cada campo q este mal
+//devuelve un mensaje por cada campo q este mal
 
 function validate(values) {
 
@@ -72,10 +74,6 @@ function validate(values) {
 
     if (!values.rut) errors.rut = REQUIRED;
 
-    else if (!isValidRut(values.rut)) errors.rut = "Ingrese un RUT válido.";
-
-    else if (isSuspiciousRut(values.rut)) errors.rut = "Ingrese un RUT real, no uno de ejemplo.";
-
     if (values.paginaWeb.trim() && !isValidWebsite(values.paginaWeb)) {
 
         errors.paginaWeb = "Ingrese una página válida, por ejemplo www.empresa.cl.";
@@ -84,7 +82,7 @@ function validate(values) {
 
     if (values.telefono && !isValidPhone(values.telefono)) {
 
-        errors.telefono = "Ingrese un teléfono válido.";
+        errors.telefono = "Escribe los 8 dígitos del número (después de +569).";
 
     }
 
@@ -108,19 +106,9 @@ function validate(values) {
 
     }
 
-    //el rut del emprendedor es opcional pero si se escribe tiene q ser real
-
-    if (values.emprendedorRut) {
-
-        if (!isValidRut(values.emprendedorRut)) errors.emprendedorRut = "Ingrese un RUT válido.";
-
-        else if (isSuspiciousRut(values.emprendedorRut)) errors.emprendedorRut = "Ingrese un RUT real, no uno de ejemplo.";
-
-    }
-
     if (values.emprendedorTelefono && !isValidPhone(values.emprendedorTelefono)) {
 
-        errors.emprendedorTelefono = "Ingrese un teléfono válido.";
+        errors.emprendedorTelefono = "Escribe los 8 dígitos del número (después de +569).";
 
     }
 
@@ -162,7 +150,7 @@ export default function EmpresaFormDialog({ open, onClose, onSave, empresa }) {
 
         if (field === "rut" || field === "emprendedorRut") value = formatRut(value);
 
-        if (field === "telefono" || field === "emprendedorTelefono") value = sanitizePhone(value);
+        if (field === "telefono" || field === "emprendedorTelefono") value = toPhone(value.replace(/\D/g, "").slice(0, PHONE_DIGITS));
 
         if (field === "emprendedorNombre") value = sanitizeName(value);
 
@@ -287,10 +275,11 @@ export default function EmpresaFormDialog({ open, onClose, onSave, empresa }) {
 
                     id="empresa-telefono"
                     label="Teléfono"
-                    type="tel"
-                    inputMode="tel"
-                    placeholder="Ej: +569 94738390"
-                    value={values.telefono}
+                    inputMode="numeric"
+                    placeholder="12345678"
+                    maxLength={PHONE_DIGITS}
+                    startAdornment={<PhonePrefix />}
+                    value={phoneDigits(values.telefono)}
                     onChange={handleChange("telefono")}
                     error={errors.telefono}
 
@@ -419,10 +408,11 @@ export default function EmpresaFormDialog({ open, onClose, onSave, empresa }) {
 
                     id="empresa-emprendedor-telefono"
                     label="Teléfono"
-                    type="tel"
-                    inputMode="tel"
-                    placeholder="Ej: +569 98709876"
-                    value={values.emprendedorTelefono}
+                    inputMode="numeric"
+                    placeholder="12345678"
+                    maxLength={PHONE_DIGITS}
+                    startAdornment={<PhonePrefix />}
+                    value={phoneDigits(values.emprendedorTelefono)}
                     onChange={handleChange("emprendedorTelefono")}
                     error={errors.emprendedorTelefono}
 

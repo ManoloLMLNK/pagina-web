@@ -59,7 +59,7 @@ export function validateProfile(values, phones, addresses) {
 
         required: true,
         isValid: isValidPhone,
-        invalidMessage: "Ingrese un teléfono válido.",
+        invalidMessage: "Escribe los 8 dígitos del número (después de +569).",
         duplicateMessage: "Este teléfono ya está agregado.",
 
     });
