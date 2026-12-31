@@ -1,0 +1,541 @@
+
+
+CREATE TABLE Region (
+    ID     INT         PRIMARY KEY,
+    Nombre VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE Provincia (
+    ID        INT         PRIMARY KEY,
+    Nombre    VARCHAR(50) NOT NULL,
+    ID_Region INT         NOT NULL,
+    FOREIGN KEY (ID_Region) REFERENCES Region(ID)
+);
+
+CREATE TABLE Comuna (
+    ID           INT           PRIMARY KEY,
+    Nombre       VARCHAR(50)   NOT NULL,
+    ID_Provincia INT           NOT NULL,
+    Superficie   DECIMAL(10,2),
+    FOREIGN KEY (ID_Provincia) REFERENCES Provincia(ID)
+);
+
+-- ============================================================
+-- REGIONES (13 usadas por los datos de Direccion)
+-- ============================================================
+INSERT INTO Region (ID, Nombre) VALUES
+  (1,  'Tarapaca'),
+  (2,  'Antofagasta'),
+  (3,  'Atacama'),
+  (4,  'Coquimbo'),
+  (5,  'Valparaiso'),
+  (6,  'Libertador General Bernardo OHiggins'),
+  (7,  'Maule'),
+  (8,  'Biobio'),
+  (9,  'Araucania'),
+  (10, 'Los Lagos'),
+  (11, 'Aysen'),
+  (13, 'Metropolitana de Santiago'),
+  (14, 'Los Rios');
+
+-- ============================================================
+-- PROVINCIAS (15 usadas, derivadas de los codigos de comuna)
+-- ============================================================
+INSERT INTO Provincia (ID, Nombre, ID_Region) VALUES
+  (1100,  'Iquique',    1),
+  (2100,  'Antofagasta',2),
+  (3100,  'Copiapo',    3),
+  (4100,  'Elqui',      4),
+  (5100,  'Valparaiso', 5),
+  (6100,  'Cachapoal',  6),
+  (7100,  'Talca',      7),
+  (8100,  'Concepcion', 8),
+  (9100,  'Cautin',     9),
+  (9200,  'Malleco',    9),
+  (10300, 'Osorno',     10),
+  (11100, 'Coyhaique',  11),
+  (13100, 'Santiago',   13),
+  (13200, 'Cordillera', 13),
+  (14100, 'Valdivia',   14);
+
+-- ============================================================
+-- COMUNAS (30, exactamente las usadas en Direccion.id_comuna)
+-- ============================================================
+INSERT INTO Comuna (ID, Nombre, ID_Provincia, Superficie) VALUES
+  (1101,  'Iquique',        1100,  2242.10),
+  (1102,  'Alto Hospicio',  1100,   572.60),
+  (2101,  'Antofagasta',    2100,  6403.90),
+  (2102,  'Mejillones',     2100,  3592.20),
+  (3101,  'Copiapo',        3100,  7576.10),
+  (3102,  'Caldera',        3100,  3948.60),
+  (4101,  'La Serena',      4100,  1892.40),
+  (4102,  'Coquimbo',       4100,  1429.30),
+  (5101,  'Valparaiso',     5100,   401.60),
+  (5102,  'Casablanca',     5100,  952.10),
+  (5109,  'Vina del Mar',   5100,  121.60),
+  (6101,  'Rancagua',       6100,   260.40),
+  (6102,  'Codegua',        6100,   205.50),
+  (7101,  'Talca',          7100,   232.70),
+  (7102,  'Constitucion',   7100,  1385.30),
+  (8101,  'Concepcion',     8100,   221.60),
+  (8108,  'Hualqui',        8100,   248.50),
+  (8110,  'Santa Juana',    8100,   642.90),
+  (9102,  'Carahue',        9100,  1049.40),
+  (9201,  'Angol',          9200,   806.20),
+  (10301, 'Osorno',        10300,  4172.20),
+  (10302, 'San Pablo',     10300,  1082.60),
+  (11101, 'Coyhaique',     11100,  6144.30),
+  (13101, 'Santiago',      13100,    23.20),
+  (13104, 'Cerrillos',     13100,    21.00),
+  (13106, 'Cerro Navia',   13100,    11.10),
+  (13122, 'Providencia',   13100,    14.40),
+  (13201, 'Puente Alto',   13200,    88.20),
+  (14101, 'Valdivia',      14100,  1015.60),
+  (14102, 'Corral',        14100,   785.40);
+
+
+-- ============================================================
+-- TABLAS SIN DEPENDENCIAS
+-- ============================================================
+
+CREATE TABLE Caracteristica_producto (
+    id_caracteristica_producto INT         PRIMARY KEY,
+    Tipo                       VARCHAR(15) NOT NULL,
+    Valor                      VARCHAR(30) NOT NULL
+);
+
+CREATE TABLE Caracteristica_servicio (
+    id_caracteristica_servicio INT         PRIMARY KEY,
+    Tipo                       VARCHAR(15) NOT NULL,
+    Valor                      VARCHAR(30) NOT NULL
+);
+
+CREATE TABLE Oferta (
+    id_oferta            INT          PRIMARY KEY,
+    Porcentaje_descuento DECIMAL(5,2) NOT NULL,
+    Fecha_inicio         DATE         NOT NULL,
+    Fecha_fin            DATE         NOT NULL,
+    CONSTRAINT chk_oferta_porcentaje CHECK (Porcentaje_descuento > 0 AND Porcentaje_descuento <= 100),
+    CONSTRAINT chk_oferta_fecha_ini  CHECK (Fecha_inicio >= '1995-01-01'),
+    CONSTRAINT chk_oferta_fechas     CHECK (Fecha_fin > Fecha_inicio)
+);
+
+CREATE TABLE Pregunta (
+    id_pregunta     VARCHAR(20)  PRIMARY KEY,
+    Texto_pregunta  VARCHAR(300) NOT NULL,
+    Texto_respuesta VARCHAR(300),
+    Fecha_pregunta  DATE         NOT NULL,
+    Fecha_respuesta DATE,
+    Estado          VARCHAR(20)  NOT NULL,
+    CONSTRAINT chk_pregunta_fechas CHECK (Fecha_respuesta IS NULL OR Fecha_respuesta > Fecha_pregunta),
+    CONSTRAINT chk_pregunta_estado CHECK (Estado IN ('Pendiente','Respondida'))
+);
+
+CREATE TABLE Categoria (
+    id_categoria     VARCHAR(20)  PRIMARY KEY,
+    Nombre_categoria VARCHAR(50)  NOT NULL,
+    Descripcion      VARCHAR(100)
+);
+
+CREATE TABLE Transaccion (
+    Referencia_transaccion VARCHAR(50) PRIMARY KEY,
+    Estado_pago            VARCHAR(20) NOT NULL
+);
+
+CREATE TABLE Seguimiento (
+    Codigo_seguimiento VARCHAR(30) PRIMARY KEY,
+    Empresa_transporte VARCHAR(30) NOT NULL
+);
+
+-- ============================================================
+-- USUARIO 
+-- Roles: es_cliente / es_emprendedor (un usuario puede ser ambos)
+-- ============================================================
+
+CREATE TABLE Usuario (
+    Rut                   VARCHAR(15)  PRIMARY KEY,
+    Nombre                VARCHAR(50)  NOT NULL,
+    Apellido              VARCHAR(50)  NOT NULL,
+    Correo                VARCHAR(100) NOT NULL,
+    Contrasena            VARCHAR(60)  NOT NULL,
+    Fecha_nacimiento      DATE,
+    es_cliente            BOOLEAN      DEFAULT FALSE,
+    es_emprendedor        BOOLEAN      DEFAULT FALSE,
+    Fecha_registro        DATE,
+    Especialidad          VARCHAR(50),
+    Experiencia           VARCHAR(30),
+    Calificacion_promedio DECIMAL(3,2),
+    Descripcion_perfil    VARCHAR(100),
+    CONSTRAINT chk_usuario_fecha CHECK (Fecha_nacimiento IS NULL OR Fecha_nacimiento >= '1940-01-01'),
+    CONSTRAINT chk_emp_calificacion CHECK (Calificacion_promedio IS NULL OR (Calificacion_promedio >= 0 AND Calificacion_promedio <= 5))
+);
+
+-- ============================================================
+-- ATRIBUTOS MULTIVALUADOS DE USUARIO
+-- ============================================================
+
+CREATE TABLE Telefono (
+    id_telefono INT         PRIMARY KEY,
+    numero      VARCHAR(15) NOT NULL,
+    tipo        VARCHAR(20),
+    rut         VARCHAR(15) NOT NULL,
+    CONSTRAINT chk_tel_numero CHECK (CHAR_LENGTH(numero) >= 8),
+    FOREIGN KEY (rut) REFERENCES Usuario(Rut)
+);
+
+-- Relaciona Usuario con Comuna (de 00_Chile.sql)
+CREATE TABLE Direccion (
+    id_direccion INT          PRIMARY KEY,
+    calle        VARCHAR(100) NOT NULL,
+    numero       VARCHAR(10),
+    tipo         VARCHAR(20),
+    rut          VARCHAR(15)  NOT NULL,
+    id_comuna    INT          NOT NULL,
+    FOREIGN KEY (rut)       REFERENCES Usuario(Rut),
+    FOREIGN KEY (id_comuna) REFERENCES Comuna(ID)
+);
+
+-- ============================================================
+-- ENTIDADES DEPENDIENTES DE USUARIO
+-- ============================================================
+
+CREATE TABLE Mensaje (
+    id_mensaje  INT          PRIMARY KEY,
+    Contenido   VARCHAR(500),
+    Fecha_envio DATE,
+    Tipo        VARCHAR(15),
+    Leido       BOOLEAN,
+    Rut         VARCHAR(15)  NOT NULL,
+    FOREIGN KEY (Rut) REFERENCES Usuario(Rut)
+);
+
+CREATE TABLE Empresa (
+    id_empresa VARCHAR(50) PRIMARY KEY,
+    Pagina_web VARCHAR(100),
+    Rut        VARCHAR(15) NOT NULL,
+    FOREIGN KEY (Rut) REFERENCES Usuario(Rut)
+);
+
+CREATE TABLE Medio_pago (
+    id_medio_pago          INT         PRIMARY KEY,
+    tipo_pago              VARCHAR(50),
+    referencia_transaccion VARCHAR(50) NOT NULL,
+    FOREIGN KEY (referencia_transaccion) REFERENCES Transaccion(Referencia_transaccion)
+);
+
+-- ============================================================
+-- COTIZACIÓN Y DETALLE
+-- ============================================================
+
+CREATE TABLE Cotizacion (
+    id_cotizacion     INT         PRIMARY KEY,
+    Fecha_emision     DATE        NOT NULL,
+    Fecha_vencimiento DATE        NOT NULL,
+    Estado            VARCHAR(20) NOT NULL,
+    Moneda            VARCHAR(10) NOT NULL,
+    Rut               VARCHAR(15) NOT NULL,
+    CONSTRAINT chk_cotizacion_fecha_emision     CHECK (Fecha_emision >= '1995-01-01'),
+    CONSTRAINT chk_cotizacion_fecha_vencimiento CHECK (Fecha_vencimiento > Fecha_emision),
+    CONSTRAINT chk_cotizacion_estado            CHECK (Estado IN ('Pendiente','Aprobada','Rechazada','Expirada','Pagada')),
+    FOREIGN KEY (Rut) REFERENCES Usuario(Rut)
+);
+
+CREATE TABLE Cotizacion_Montos (
+    id_cotizacion  INT           PRIMARY KEY,
+    subtotal       DECIMAL(10,2) NOT NULL,
+    monto_impuesto DECIMAL(10,2) NOT NULL,
+    monto_envio    DECIMAL(10,2) NOT NULL,
+    iva            DECIMAL(5,2)  NOT NULL,
+    CONSTRAINT chk_cotmon_subtotal    CHECK (subtotal >= 0),
+    CONSTRAINT chk_cotmon_impuesto    CHECK (monto_impuesto >= 0),
+    CONSTRAINT chk_cotmon_envio       CHECK (monto_envio >= 0),
+    CONSTRAINT chk_cotmon_iva         CHECK (iva >= 0 AND iva <= 100),
+    CONSTRAINT chk_cotmon_calculo_iva CHECK (monto_impuesto = subtotal * (iva / 100)),
+    FOREIGN KEY (id_cotizacion) REFERENCES Cotizacion(id_cotizacion)
+);
+
+CREATE TABLE Detalle_Cotizacion (
+    id_detalle_cotizacion INT           PRIMARY KEY,
+    cantidad              INT           NOT NULL,
+    precio_unitario       DECIMAL(10,2) NOT NULL,
+    descripcion           VARCHAR(100)  NOT NULL,
+    id_cotizacion         INT           NOT NULL,
+    CONSTRAINT chk_detcot_cantidad CHECK (cantidad >= 0),
+    CONSTRAINT chk_detcot_precio   CHECK (precio_unitario >= 0),
+    FOREIGN KEY (id_cotizacion) REFERENCES Cotizacion(id_cotizacion)
+);
+
+-- Tabla de subtotales para cotización: verifica subtotal = cantidad × precio_unitario
+CREATE TABLE Detalle_Cotizacion_Subtotales (
+    cantidad        INT           NOT NULL,
+    precio_unitario DECIMAL(10,2) NOT NULL,
+    subtotal        DECIMAL(10,2) NOT NULL,
+    PRIMARY KEY (cantidad, precio_unitario),
+    CONSTRAINT chk_detcotsub_cantidad  CHECK (cantidad >= 0),
+    CONSTRAINT chk_detcotsub_precio    CHECK (precio_unitario >= 0),
+    CONSTRAINT chk_detcotsub_subtotal  CHECK (subtotal >= 0),
+    CONSTRAINT chk_detcotsub_calculo   CHECK (subtotal = cantidad * precio_unitario)
+);
+
+-- ============================================================
+-- COMPRA Y DETALLE
+-- ============================================================
+
+CREATE TABLE Compra (
+    id_compra             INT           PRIMARY KEY,
+    fecha_compra          DATE          NOT NULL,
+    moneda                VARCHAR(10)   NOT NULL,
+    modalidad_entrega     VARCHAR(20)   NOT NULL,
+    total_pagado          DECIMAL(10,2) NOT NULL,
+    rut                   VARCHAR(15)   NOT NULL,
+    id_detalle_cotizacion INT           NOT NULL,
+    id_medio_pago         INT           NOT NULL,
+    CONSTRAINT chk_compra_fecha    CHECK (fecha_compra >= '1995-01-01'),
+    CONSTRAINT chk_compra_total    CHECK (total_pagado >= 0),
+    CONSTRAINT chk_compra_modalidad CHECK (modalidad_entrega IN ('Despacho','Retiro')),
+    FOREIGN KEY (rut)                   REFERENCES Usuario(Rut),
+    FOREIGN KEY (id_detalle_cotizacion) REFERENCES Detalle_Cotizacion(id_detalle_cotizacion),
+    FOREIGN KEY (id_medio_pago)         REFERENCES Medio_pago(id_medio_pago)
+);
+
+CREATE TABLE Detalle_Compra (
+    id_detalle_compra INT           PRIMARY KEY,
+    cantidad          INT           NOT NULL,
+    precio_vendido    DECIMAL(10,2) NOT NULL,
+    id_compra         INT           NOT NULL,
+    CONSTRAINT chk_detcomp_cantidad CHECK (cantidad >= 0),
+    CONSTRAINT chk_detcomp_precio   CHECK (precio_vendido >= 0),
+    FOREIGN KEY (id_compra) REFERENCES Compra(id_compra)
+);
+
+-- Tabla de subtotales para compra: verifica subtotal = cantidad × precio_vendido
+CREATE TABLE Detalle_Compra_Subtotales (
+    cantidad       INT           NOT NULL,
+    precio_vendido DECIMAL(10,2) NOT NULL,
+    subtotal       DECIMAL(10,2) NOT NULL,
+    PRIMARY KEY (cantidad, precio_vendido),
+    CONSTRAINT chk_detcompsub_cantidad  CHECK (cantidad >= 0),
+    CONSTRAINT chk_detcompsub_precio    CHECK (precio_vendido >= 0),
+    CONSTRAINT chk_detcompsub_subtotal  CHECK (subtotal >= 0),
+    CONSTRAINT chk_detcompsub_calculo   CHECK (subtotal = cantidad * precio_vendido)
+);
+
+-- ============================================================
+-- REEMBOLSO 
+-- ============================================================
+
+CREATE TABLE Reembolso (
+    id_reembolso      INT           PRIMARY KEY,
+    monto_reembolsado DECIMAL(10,2) NOT NULL,
+    metodo_reembolso  VARCHAR(50)   NOT NULL,
+    id_compra         INT           NOT NULL UNIQUE,
+    CONSTRAINT chk_reembolso_monto CHECK (monto_reembolsado >= 0),
+    FOREIGN KEY (id_compra) REFERENCES Compra(id_compra)
+);
+
+-- ============================================================
+-- SERVICIO Y PRODUCTO
+-- ============================================================
+
+CREATE TABLE Servicio (
+    id_servicio    INT           PRIMARY KEY,
+    precio         DECIMAL(10,2) NOT NULL,
+    descripcion    VARCHAR(100)  NOT NULL,
+    nombre         VARCHAR(20)   NOT NULL,
+    disponibilidad BOOLEAN       NOT NULL,
+    rut            VARCHAR(15)   NOT NULL,
+    id_oferta      INT,
+    id_detalle_compra INT,
+    CONSTRAINT chk_servicio_precio CHECK (precio > 0),
+    FOREIGN KEY (rut)               REFERENCES Usuario(Rut),
+    FOREIGN KEY (id_oferta)         REFERENCES Oferta(id_oferta),
+    FOREIGN KEY (id_detalle_compra) REFERENCES Detalle_Compra(id_detalle_compra)
+);
+
+CREATE TABLE Producto (
+    id_producto    INT           PRIMARY KEY,
+    precio         DECIMAL(10,2) NOT NULL,
+    descripcion    VARCHAR(100)  NOT NULL,
+    nombre         VARCHAR(20)   NOT NULL,
+    disponibilidad BOOLEAN       NOT NULL,
+    stock          INT,
+    rut            VARCHAR(15)   NOT NULL,
+    id_oferta      INT,
+    id_detalle_compra INT,
+    CONSTRAINT chk_producto_precio CHECK (precio > 0),
+    CONSTRAINT chk_producto_stock  CHECK (stock >= 0),
+    FOREIGN KEY (rut)               REFERENCES Usuario(Rut),
+    FOREIGN KEY (id_oferta)         REFERENCES Oferta(id_oferta),
+    FOREIGN KEY (id_detalle_compra) REFERENCES Detalle_Compra(id_detalle_compra)
+);
+
+-- ============================================================
+-- FAVORITO 
+-- ============================================================
+
+CREATE TABLE Favorito (
+    id_favorito    INT     PRIMARY KEY,
+    Fecha_agregada DATE,
+    Estado         BOOLEAN
+);
+
+-- ============================================================
+-- DEVOLUCION 
+-- ============================================================
+
+CREATE TABLE Devolucion (
+    id_devolucion     INT         PRIMARY KEY,
+    fecha_solicitud   DATE,
+    motivo            VARCHAR(100),
+    estado_devolucion VARCHAR(20),
+    id_compra         INT         NOT NULL,
+    rut               VARCHAR(15) NOT NULL,
+    id_reembolso      INT         NOT NULL,
+    CONSTRAINT chk_devol_fecha  CHECK (fecha_solicitud IS NULL OR fecha_solicitud >= '1995-01-01'),
+    CONSTRAINT chk_devol_estado CHECK (estado_devolucion IN ('Aprobada','Pendiente','Rechazada')),
+    FOREIGN KEY (id_compra)    REFERENCES Compra(id_compra),
+    FOREIGN KEY (rut)          REFERENCES Usuario(Rut),
+    FOREIGN KEY (id_reembolso) REFERENCES Reembolso(id_reembolso)
+);
+
+-- ============================================================
+-- ENVÍO
+-- ============================================================
+
+CREATE TABLE envio (
+    id_envio               VARCHAR(50) PRIMARY KEY,
+    direccion_envio        VARCHAR(200),
+    fecha_envio            DATE,
+    fecha_entrega_estimada DATE,
+    estado_envio           VARCHAR(20),
+    codigo_seguimiento     VARCHAR(30),
+    id_compra              INT,
+    CONSTRAINT chk_envio_fecha     CHECK (fecha_envio IS NULL OR fecha_envio >= '1995-01-01'),
+    CONSTRAINT chk_envio_fecha_est CHECK (fecha_entrega_estimada IS NULL OR fecha_entrega_estimada >= '1995-01-01'),
+    CONSTRAINT chk_envio_fechas    CHECK (fecha_entrega_estimada IS NULL OR fecha_envio IS NULL OR fecha_entrega_estimada > fecha_envio),
+    CONSTRAINT chk_envio_estado CHECK (estado_envio IN ('En Preparacion', 'Enviado', 'Entregado')),
+    FOREIGN KEY (codigo_seguimiento) REFERENCES Seguimiento(Codigo_seguimiento),
+    FOREIGN KEY (id_compra)          REFERENCES Compra(id_compra)
+);
+
+-- ============================================================
+-- TABLAS DE RELACIÓN N:M
+-- ============================================================
+
+CREATE TABLE Marca (
+    rut         VARCHAR(15) NOT NULL,
+    id_favorito INT         NOT NULL,
+    PRIMARY KEY (rut, id_favorito),
+    FOREIGN KEY (rut)         REFERENCES Usuario(Rut),
+    FOREIGN KEY (id_favorito) REFERENCES Favorito(id_favorito)
+);
+
+CREATE TABLE Pertenece1 (
+    id_servicio  INT         NOT NULL,
+    id_categoria VARCHAR(20) NOT NULL,
+    PRIMARY KEY (id_servicio, id_categoria),
+    FOREIGN KEY (id_servicio)  REFERENCES Servicio(id_servicio),
+    FOREIGN KEY (id_categoria) REFERENCES Categoria(id_categoria)
+);
+
+CREATE TABLE Pertenece2 (
+    id_producto  INT         NOT NULL,
+    id_categoria VARCHAR(20) NOT NULL,
+    PRIMARY KEY (id_producto, id_categoria),
+    FOREIGN KEY (id_producto)  REFERENCES Producto(id_producto),
+    FOREIGN KEY (id_categoria) REFERENCES Categoria(id_categoria)
+);
+
+CREATE TABLE Incluye (
+    id_caracteristica_producto INT NOT NULL,
+    id_producto                INT NOT NULL,
+    PRIMARY KEY (id_caracteristica_producto, id_producto),
+    FOREIGN KEY (id_caracteristica_producto) REFERENCES Caracteristica_producto(id_caracteristica_producto),
+    FOREIGN KEY (id_producto)                REFERENCES Producto(id_producto)
+);
+
+CREATE TABLE Corresponde1 (
+    id_favorito INT NOT NULL,
+    id_producto INT NOT NULL,
+    PRIMARY KEY (id_favorito, id_producto),
+    FOREIGN KEY (id_favorito) REFERENCES Favorito(id_favorito),
+    FOREIGN KEY (id_producto) REFERENCES Producto(id_producto)
+);
+
+CREATE TABLE Corresponde2 (
+    id_favorito INT NOT NULL,
+    id_servicio INT NOT NULL,
+    PRIMARY KEY (id_favorito, id_servicio),
+    FOREIGN KEY (id_favorito) REFERENCES Favorito(id_favorito),
+    FOREIGN KEY (id_servicio) REFERENCES Servicio(id_servicio)
+);
+
+-- Trata1: Servicio ↔ Pregunta ↔ Mensaje (PK compuesta — N preguntas/mensajes por servicio)
+CREATE TABLE Trata1 (
+    id_servicio INT         NOT NULL,
+    id_pregunta VARCHAR(20) NOT NULL,
+    id_mensaje  INT         NOT NULL,
+    PRIMARY KEY (id_servicio, id_pregunta, id_mensaje),
+    FOREIGN KEY (id_servicio) REFERENCES Servicio(id_servicio),
+    FOREIGN KEY (id_pregunta) REFERENCES Pregunta(id_pregunta),
+    FOREIGN KEY (id_mensaje)  REFERENCES Mensaje(id_mensaje)
+);
+
+-- Trata2: Producto ↔ Pregunta ↔ Mensaje (PK compuesta — N preguntas/mensajes por producto)
+CREATE TABLE Trata2 (
+    id_producto INT         NOT NULL,
+    id_pregunta VARCHAR(20) NOT NULL,
+    id_mensaje  INT         NOT NULL,
+    PRIMARY KEY (id_producto, id_pregunta, id_mensaje),
+    FOREIGN KEY (id_producto) REFERENCES Producto(id_producto),
+    FOREIGN KEY (id_pregunta) REFERENCES Pregunta(id_pregunta),
+    FOREIGN KEY (id_mensaje)  REFERENCES Mensaje(id_mensaje)
+);
+
+CREATE TABLE Pide (
+    id_devolucion INT         NOT NULL,
+    rut           VARCHAR(15) NOT NULL,
+    PRIMARY KEY (id_devolucion, rut),
+    FOREIGN KEY (id_devolucion) REFERENCES Devolucion(id_devolucion),
+    FOREIGN KEY (rut)           REFERENCES Usuario(Rut)
+);
+
+CREATE TABLE Resuelve (
+    id_devolucion INT         NOT NULL,
+    rut           VARCHAR(15) NOT NULL,
+    PRIMARY KEY (id_devolucion, rut),
+    FOREIGN KEY (id_devolucion) REFERENCES Devolucion(id_devolucion),
+    FOREIGN KEY (rut)           REFERENCES Usuario(Rut)
+);
+
+CREATE TABLE Realiza (
+    id_compra INT         NOT NULL,
+    rut       VARCHAR(15) NOT NULL,
+    PRIMARY KEY (id_compra, rut),
+    FOREIGN KEY (id_compra) REFERENCES Compra(id_compra),
+    FOREIGN KEY (rut)       REFERENCES Usuario(Rut)
+);
+
+CREATE TABLE Se_asocia1 (
+    id_detalle_cotizacion INT NOT NULL,
+    id_servicio           INT NOT NULL,
+    PRIMARY KEY (id_detalle_cotizacion, id_servicio),
+    FOREIGN KEY (id_detalle_cotizacion) REFERENCES Detalle_Cotizacion(id_detalle_cotizacion),
+    FOREIGN KEY (id_servicio)           REFERENCES Servicio(id_servicio)
+);
+
+CREATE TABLE Se_asocia2 (
+    id_detalle_cotizacion INT NOT NULL,
+    id_producto           INT NOT NULL,
+    PRIMARY KEY (id_detalle_cotizacion, id_producto),
+    FOREIGN KEY (id_detalle_cotizacion) REFERENCES Detalle_Cotizacion(id_detalle_cotizacion),
+    FOREIGN KEY (id_producto)           REFERENCES Producto(id_producto)
+);
+
+CREATE TABLE presenta (
+    id_caracteristica_servicio INT NOT NULL,
+    id_servicio                INT NOT NULL,
+    PRIMARY KEY (id_caracteristica_servicio, id_servicio),
+    FOREIGN KEY (id_caracteristica_servicio) REFERENCES Caracteristica_servicio(id_caracteristica_servicio),
+    FOREIGN KEY (id_servicio)                REFERENCES Servicio(id_servicio)
+);

@@ -1,0 +1,4718 @@
+-- ============================================================
+-- TABLA 1: Caracteristica_producto
+-- ============================================================
+
+-- INSERT
+CREATE OR REPLACE FUNCTION ins_caracteristica_producto(INT, VARCHAR, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Caracteristica_producto (id_caracteristica_producto, Tipo, Valor)
+    VALUES ($1, $2, $3);
+    RAISE NOTICE 'Caracteristica_producto % insertada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- DELETE
+CREATE OR REPLACE FUNCTION del_caracteristica_producto(INT)
+RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Caracteristica_producto WHERE id_caracteristica_producto = $1;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Caracteristica_producto con id % no existe', $1;
+    END IF;
+    RAISE NOTICE 'Caracteristica_producto % eliminada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- UPDATE
+CREATE OR REPLACE FUNCTION upd_caracteristica_producto(INT, VARCHAR, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    UPDATE Caracteristica_producto
+    SET Tipo = $2, Valor = $3
+    WHERE id_caracteristica_producto = $1;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Caracteristica_producto con id % no existe', $1;
+    END IF;
+    RAISE NOTICE 'Caracteristica_producto % actualizada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- INSERT
+--SELECT ins_caracteristica_producto(1, 'Color', 'Rojo');
+--SELECT ins_caracteristica_producto(2, 'Talla', 'Mediana');
+
+-- UPDATE
+--SELECT upd_caracteristica_producto(1, 'Color', 'Azul');
+
+-- DELETE
+--SELECT del_caracteristica_producto(2);
+
+-- Revisar
+--SELECT * FROM Caracteristica_producto;
+
+-- ============================================================
+-- TABLA 2: Caracteristica_servicio
+-- ============================================================
+
+-- INSERT
+CREATE OR REPLACE FUNCTION ins_caracteristica_servicio(INT, VARCHAR, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Caracteristica_servicio (id_caracteristica_servicio, Tipo, Valor)
+    VALUES ($1, $2, $3);
+    RAISE NOTICE 'Caracteristica_servicio % insertada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- DELETE
+CREATE OR REPLACE FUNCTION del_caracteristica_servicio(INT)
+RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Caracteristica_servicio WHERE id_caracteristica_servicio = $1;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Caracteristica_servicio con id % no existe', $1;
+    END IF;
+    RAISE NOTICE 'Caracteristica_servicio % eliminada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- UPDATE
+CREATE OR REPLACE FUNCTION upd_caracteristica_servicio(INT, VARCHAR, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    UPDATE Caracteristica_servicio
+    SET Tipo = $2, Valor = $3
+    WHERE id_caracteristica_servicio = $1;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Caracteristica_servicio con id % no existe', $1;
+    END IF;
+    RAISE NOTICE 'Caracteristica_servicio % actualizada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- INSERT
+--SELECT ins_caracteristica_servicio(1, 'Duración', '30 días');
+--SELECT ins_caracteristica_servicio(2, 'Garantía', '1 año');
+
+-- UPDATE
+--SELECT upd_caracteristica_servicio(1, 'Duración', '60 días');
+
+-- DELETE
+--SELECT del_caracteristica_servicio(2);
+
+-- Revisar
+--SELECT * FROM Caracteristica_servicio;
+
+-- ============================================================
+-- TABLA 3: Oferta
+-- ============================================================
+
+-- INSERT
+CREATE OR REPLACE FUNCTION ins_oferta(INT, DECIMAL, DATE, DATE)
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Oferta (id_oferta, Porcentaje_descuento, Fecha_inicio, Fecha_fin)
+    VALUES ($1, $2, $3, $4);
+    RAISE NOTICE 'Oferta % insertada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- DELETE
+CREATE OR REPLACE FUNCTION del_oferta(INT)
+RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Oferta WHERE id_oferta = $1;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Oferta con id % no existe', $1;
+    END IF;
+    RAISE NOTICE 'Oferta % eliminada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- UPDATE
+CREATE OR REPLACE FUNCTION upd_oferta(INT, DECIMAL, DATE, DATE)
+RETURNS VOID AS $$
+BEGIN
+    UPDATE Oferta
+    SET Porcentaje_descuento = $2,
+        Fecha_inicio = $3,
+        Fecha_fin = $4
+    WHERE id_oferta = $1;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Oferta con id % no existe', $1;
+    END IF;
+    RAISE NOTICE 'Oferta % actualizada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- INSERT
+--SELECT ins_oferta(1, 15.50, '2026-01-01', '2026-02-01');
+--SELECT ins_oferta(2, 20.00, '2026-03-01', '2026-04-01');
+
+-- UPDATE
+--SELECT upd_oferta(1, 30.00, '2026-01-15', '2026-03-15');
+
+-- DELETE
+--SELECT del_oferta(2);
+
+-- Revisar
+--SELECT * FROM Oferta;
+-- ============================================================
+-- TABLA 4: Pregunta
+-- ============================================================
+
+-- INSERT
+CREATE OR REPLACE FUNCTION ins_pregunta(VARCHAR, VARCHAR, VARCHAR, DATE, DATE, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Pregunta (id_pregunta, Texto_pregunta, Texto_respuesta,
+                          Fecha_pregunta, Fecha_respuesta, Estado)
+    VALUES ($1, $2, $3, $4, $5, $6);
+    RAISE NOTICE 'Pregunta % insertada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- DELETE
+CREATE OR REPLACE FUNCTION del_pregunta(VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Pregunta WHERE id_pregunta = $1;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Pregunta con id % no existe', $1;
+    END IF;
+    RAISE NOTICE 'Pregunta % eliminada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- UPDATE
+CREATE OR REPLACE FUNCTION upd_pregunta(VARCHAR, VARCHAR, VARCHAR, DATE, DATE, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    UPDATE Pregunta
+    SET Texto_pregunta = $2,
+        Texto_respuesta = $3,
+        Fecha_pregunta = $4,
+        Fecha_respuesta = $5,
+        Estado = $6
+    WHERE id_pregunta = $1;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Pregunta con id % no existe', $1;
+    END IF;
+    RAISE NOTICE 'Pregunta % actualizada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- INSERT
+--SELECT ins_pregunta('PRG001', '¿Tienen stock?', NULL, '2026-09-01', NULL, 'Pendiente');
+--SELECT ins_pregunta('PRG002', '¿Cuánto cuesta?', 'Diez mil', '2026-09-02', '2026-09-03', 'Respondida');
+
+-- UPDATE
+--SELECT upd_pregunta('PRG001', '¿Tienen stock?', 'Sí, disponible', '2026-09-01', '2026-09-04', 'Respondida');
+
+-- DELETE
+--SELECT del_pregunta('PRG002');
+
+-- Revisar
+--SELECT * FROM Pregunta;
+
+-- ============================================================
+-- TABLA 5: Categoria
+-- ============================================================
+
+-- INSERT
+CREATE OR REPLACE FUNCTION ins_categoria(VARCHAR, VARCHAR, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Categoria (id_categoria, Nombre_categoria, Descripcion)
+    VALUES ($1, $2, $3);
+    RAISE NOTICE 'Categoria % insertada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- DELETE
+CREATE OR REPLACE FUNCTION del_categoria(VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Categoria WHERE id_categoria = $1;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Categoria con id % no existe', $1;
+    END IF;
+    RAISE NOTICE 'Categoria % eliminada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- UPDATE
+CREATE OR REPLACE FUNCTION upd_categoria(VARCHAR, VARCHAR, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    UPDATE Categoria
+    SET Nombre_categoria = $2, Descripcion = $3
+    WHERE id_categoria = $1;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Categoria con id % no existe', $1;
+    END IF;
+    RAISE NOTICE 'Categoria % actualizada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- INSERT
+--SELECT ins_categoria('CAT001', 'Lácteos', 'Productos derivados de la leche');
+--SELECT ins_categoria('CAT002', 'Panadería', 'Panes y productos horneados');
+
+-- UPDATE
+--SELECT upd_categoria('CAT001', 'Lácteos', 'Leche, quesos y yogures');
+
+-- DELETE
+--SELECT del_categoria('CAT002');
+
+-- Revisar
+--SELECT * FROM Categoria;
+-- ============================================================
+-- TABLA 6: Transaccion
+-- ============================================================
+
+-- INSERT
+CREATE OR REPLACE FUNCTION ins_transaccion(VARCHAR, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Transaccion (Referencia_transaccion, Estado_pago)
+    VALUES ($1, $2);
+    RAISE NOTICE 'Transaccion % insertada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- DELETE
+CREATE OR REPLACE FUNCTION del_transaccion(VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Transaccion WHERE Referencia_transaccion = $1;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Transaccion con referencia % no existe', $1;
+    END IF;
+    RAISE NOTICE 'Transaccion % eliminada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- UPDATE
+CREATE OR REPLACE FUNCTION upd_transaccion(VARCHAR, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    UPDATE Transaccion
+    SET Estado_pago = $2
+    WHERE Referencia_transaccion = $1;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Transaccion con referencia % no existe', $1;
+    END IF;
+    RAISE NOTICE 'Transaccion % actualizada', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- INSERT
+--SELECT ins_transaccion('TXN00001', 'Pagado');
+--SELECT ins_transaccion('TXN00002', 'Pendiente');
+
+-- UPDATE
+--SELECT upd_transaccion('TXN00002', 'Pagado');
+
+-- DELETE
+--SELECT del_transaccion('TXN00001');
+
+-- Revisar
+--SELECT * FROM Transaccion;
+-- ============================================================
+-- TABLA 7: Seguimiento
+-- ============================================================
+
+-- INSERT
+CREATE OR REPLACE FUNCTION ins_seguimiento(VARCHAR, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Seguimiento (Codigo_seguimiento, Empresa_transporte)
+    VALUES ($1, $2);
+    RAISE NOTICE 'Seguimiento % insertado', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- DELETE
+CREATE OR REPLACE FUNCTION del_seguimiento(VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Seguimiento WHERE Codigo_seguimiento = $1;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Seguimiento con codigo % no existe', $1;
+    END IF;
+    RAISE NOTICE 'Seguimiento % eliminado', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- UPDATE
+CREATE OR REPLACE FUNCTION upd_seguimiento(VARCHAR, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    UPDATE Seguimiento
+    SET Empresa_transporte = $2
+    WHERE Codigo_seguimiento = $1;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Seguimiento con codigo % no existe', $1;
+    END IF;
+    RAISE NOTICE 'Seguimiento % actualizado', $1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- INSERT
+--SELECT ins_seguimiento('SEG0001', 'Starken');
+--SELECT ins_seguimiento('SEG0002', 'Correos Chile');
+
+-- UPDATE
+--SELECT upd_seguimiento('SEG0002', 'Correos de Chile');
+
+-- DELETE
+--SELECT del_seguimiento('SEG0001');
+
+-- Revisar
+--SELECT * FROM Seguimiento;
+
+-- ============================================================
+-- TABLA 8: Usuario
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_gestionar_usuario(
+    p_operacion TEXT,
+    p_rut TEXT,
+    p_nombre TEXT DEFAULT NULL,
+    p_apellido TEXT DEFAULT NULL,
+    p_correo TEXT DEFAULT NULL,
+    p_contrasena TEXT DEFAULT NULL,
+    p_fecha_nacimiento DATE DEFAULT NULL,
+    p_es_cliente BOOLEAN DEFAULT NULL,
+    p_es_emprendedor BOOLEAN DEFAULT NULL
+)
+RETURNS INTEGER AS $$
+DECLARE
+    v_filas INTEGER;
+    v_set   TEXT := '';
+BEGIN
+    IF p_operacion = 'INSERT' THEN
+        INSERT INTO Usuario (Rut, Nombre, Apellido, Correo, Contrasena, Fecha_nacimiento,
+                              es_cliente, es_emprendedor, Fecha_registro)
+        VALUES (p_rut, p_nombre, p_apellido, p_correo, p_contrasena, p_fecha_nacimiento,
+                COALESCE(p_es_cliente, TRUE), COALESCE(p_es_emprendedor, FALSE), CURRENT_DATE);
+
+    ELSIF p_operacion = 'UPDATE' THEN
+        -- Construimos el SET solo con los campos que vienen con valor
+        IF p_nombre IS NOT NULL THEN
+            v_set := v_set || 'Nombre = ' || quote_literal(p_nombre) || ', ';
+        END IF;
+        IF p_apellido IS NOT NULL THEN
+            v_set := v_set || 'Apellido = ' || quote_literal(p_apellido) || ', ';
+        END IF;
+        IF p_correo IS NOT NULL THEN
+            v_set := v_set || 'Correo = ' || quote_literal(p_correo) || ', ';
+        END IF;
+        IF p_contrasena IS NOT NULL THEN
+            v_set := v_set || 'Contrasena = ' || quote_literal(p_contrasena) || ', ';
+        END IF;
+        IF p_fecha_nacimiento IS NOT NULL THEN
+            v_set := v_set || 'Fecha_nacimiento = ' || quote_literal(p_fecha_nacimiento) || ', ';
+        END IF;
+        IF p_es_cliente IS NOT NULL THEN
+            v_set := v_set || 'es_cliente = ' || p_es_cliente::TEXT || ', ';
+        END IF;
+        IF p_es_emprendedor IS NOT NULL THEN
+            v_set := v_set || 'es_emprendedor = ' || p_es_emprendedor::TEXT || ', ';
+        END IF;
+
+        
+        v_set := RTRIM(v_set, ', ');
+
+        IF v_set = '' THEN
+            RAISE EXCEPTION 'No se especifico ningun campo para actualizar.';
+        END IF;
+
+        EXECUTE 'UPDATE Usuario SET ' || v_set || ' WHERE Rut = ' || quote_literal(p_rut);
+
+    ELSIF p_operacion = 'DELETE' THEN
+        DELETE FROM Usuario WHERE Rut = p_rut;
+
+    ELSE
+        RAISE EXCEPTION 'Operacion no valida: %. Use INSERT, UPDATE o DELETE.', p_operacion;
+    END IF;
+
+    GET DIAGNOSTICS v_filas = ROW_COUNT;
+    RETURN v_filas;
+END;
+$$ LANGUAGE plpgsql;
+
+
+
+--probar: 
+--SELECT fn_gestionar_usuario('INSERT','12345678-9','Juan', 'Pérez', 'juan@viejo.cl', 'hash_original', '1990-01-15', TRUE, FALSE);
+--SELECT * FROM Usuario WHERE Rut = '12345678-9';
+--SELECT fn_gestionar_usuario('UPDATE', '12345678-9', p_correo => 'juan@nuevo.cl');
+--SELECT * FROM Usuario WHERE Rut = '12345678-9';
+
+
+-- ============================================================
+-- TABLA 9: Telefono
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_gestionar_telefono(
+    p_operacion TEXT,
+    p_id_telefono INT,
+    p_numero TEXT DEFAULT NULL,
+    p_tipo TEXT DEFAULT NULL,
+    p_rut TEXT DEFAULT NULL
+)
+RETURNS INTEGER AS $$
+DECLARE
+    v_filas INTEGER;
+    v_set   TEXT := '';
+BEGIN
+    IF p_operacion = 'INSERT' THEN
+        INSERT INTO Telefono (id_telefono, numero, tipo, rut)
+        VALUES (p_id_telefono, p_numero, p_tipo, p_rut);
+
+    ELSIF p_operacion = 'UPDATE' THEN
+        -- Construimos el SET solo con los campos que vienen con valor
+        IF p_numero IS NOT NULL THEN
+            v_set := v_set || 'numero = ' || quote_literal(p_numero) || ', ';
+        END IF;
+        IF p_tipo IS NOT NULL THEN
+            v_set := v_set || 'tipo = ' || quote_literal(p_tipo) || ', ';
+        END IF;
+        IF p_rut IS NOT NULL THEN
+            v_set := v_set || 'rut = ' || quote_literal(p_rut) || ', ';
+        END IF;
+
+        -- Quitamos la última coma
+        v_set := RTRIM(v_set, ', ');
+
+        IF v_set = '' THEN
+            RAISE EXCEPTION 'No se especifico ningun campo para actualizar.';
+        END IF;
+
+        EXECUTE 'UPDATE Telefono SET ' || v_set ||
+                ' WHERE id_telefono = ' || p_id_telefono;
+
+    ELSIF p_operacion = 'DELETE' THEN
+        DELETE FROM Telefono WHERE id_telefono = p_id_telefono;
+
+    ELSE
+        RAISE EXCEPTION 'Operacion no valida: %. Use INSERT, UPDATE o DELETE.', p_operacion;
+    END IF;
+
+    GET DIAGNOSTICS v_filas = ROW_COUNT;
+    RETURN v_filas;
+END;
+$$ LANGUAGE plpgsql;
+
+--probar:
+--SELECT * FROM Telefono WHERE id_telefono = 101;
+--SELECT fn_gestionar_telefono('UPDATE', 101, p_numero => '+56987654321');
+--SELECT * FROM Telefono WHERE id_telefono = 101;
+
+
+-- ============================================================
+-- TABLA 10: Direccion
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_gestionar_direccion(
+    p_operacion TEXT,
+    p_id_direccion INT,
+    p_calle TEXT DEFAULT NULL,
+    p_numero TEXT DEFAULT NULL,
+    p_tipo TEXT DEFAULT NULL,
+    p_rut TEXT DEFAULT NULL,
+    p_id_comuna INT DEFAULT NULL
+)
+RETURNS INTEGER AS $$
+DECLARE
+    v_filas INTEGER;
+    v_set   TEXT := '';
+BEGIN
+    IF p_operacion = 'INSERT' THEN
+        INSERT INTO Direccion (id_direccion, calle, numero, tipo, rut, id_comuna)
+        VALUES (p_id_direccion, p_calle, p_numero, p_tipo, p_rut, p_id_comuna);
+
+    ELSIF p_operacion = 'UPDATE' THEN
+        -- Construimos el SET solo con los campos que vienen con valor
+        IF p_calle IS NOT NULL THEN
+            v_set := v_set || 'calle = ' || quote_literal(p_calle) || ', ';
+        END IF;
+        IF p_numero IS NOT NULL THEN
+            v_set := v_set || 'numero = ' || quote_literal(p_numero) || ', ';
+        END IF;
+        IF p_tipo IS NOT NULL THEN
+            v_set := v_set || 'tipo = ' || quote_literal(p_tipo) || ', ';
+        END IF;
+        IF p_rut IS NOT NULL THEN
+            v_set := v_set || 'rut = ' || quote_literal(p_rut) || ', ';
+        END IF;
+        IF p_id_comuna IS NOT NULL THEN
+            v_set := v_set || 'id_comuna = ' || p_id_comuna || ', ';
+        END IF;
+
+        -- Quitamos la última coma
+        v_set := RTRIM(v_set, ', ');
+
+        IF v_set = '' THEN
+            RAISE EXCEPTION 'No se especifico ningun campo para actualizar.';
+        END IF;
+
+        EXECUTE 'UPDATE Direccion SET ' || v_set ||
+                ' WHERE id_direccion = ' || p_id_direccion;
+
+    ELSIF p_operacion = 'DELETE' THEN
+        DELETE FROM Direccion WHERE id_direccion = p_id_direccion;
+
+    ELSE
+        RAISE EXCEPTION 'Operacion no valida: %. Use INSERT, UPDATE o DELETE.', p_operacion;
+    END IF;
+
+    GET DIAGNOSTICS v_filas = ROW_COUNT;
+    RETURN v_filas;
+END;
+$$ LANGUAGE plpgsql;
+
+-- INSERT (con id_comuna correcto: 13122 = Providencia)
+SELECT fn_gestionar_direccion('INSERT', 50, 'Av. Providencia', '1234', 'Particular', '20084084-5', 13122);
+
+-- UPDATE solo la calle
+--SELECT fn_gestionar_direccion('UPDATE', 50, p_calle => 'Av. Providencia Nueva');
+
+-- UPDATE solo el número
+--SELECT fn_gestionar_direccion('UPDATE', 50, p_numero => '9999');
+
+-- UPDATE calle y comuna
+--SELECT fn_gestionar_direccion('UPDATE', 50, p_calle => 'Otra Calle', p_id_comuna => 13101);
+
+-- DELETE
+--SELECT fn_gestionar_direccion('DELETE', 50);
+
+
+
+-- ============================================================
+-- TABLA 11: Mensaje
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_gestionar_mensaje(
+    p_operacion TEXT,
+    p_id_mensaje INT,
+    p_contenido TEXT DEFAULT NULL,
+    p_fecha_envio DATE DEFAULT NULL,
+    p_tipo TEXT DEFAULT NULL,
+    p_leido BOOLEAN DEFAULT NULL,
+    p_rut TEXT DEFAULT NULL
+)
+RETURNS INTEGER AS $$
+DECLARE
+    v_filas INTEGER;
+    v_set   TEXT := '';
+BEGIN
+    IF p_operacion = 'INSERT' THEN
+        INSERT INTO Mensaje (id_mensaje, Contenido, Fecha_envio, Tipo, Leido, Rut)
+        VALUES (p_id_mensaje, p_contenido, p_fecha_envio, p_tipo,
+                COALESCE(p_leido, FALSE), p_rut);
+
+    ELSIF p_operacion = 'UPDATE' THEN
+        IF p_contenido IS NOT NULL THEN
+            v_set := v_set || 'Contenido = ' || quote_literal(p_contenido) || ', ';
+        END IF;
+        IF p_fecha_envio IS NOT NULL THEN
+            v_set := v_set || 'Fecha_envio = ' || quote_literal(p_fecha_envio) || ', ';
+        END IF;
+        IF p_tipo IS NOT NULL THEN
+            v_set := v_set || 'Tipo = ' || quote_literal(p_tipo) || ', ';
+        END IF;
+        IF p_leido IS NOT NULL THEN
+            v_set := v_set || 'Leido = ' || p_leido::TEXT || ', ';
+        END IF;
+        IF p_rut IS NOT NULL THEN
+            v_set := v_set || 'Rut = ' || quote_literal(p_rut) || ', ';
+        END IF;
+
+        v_set := RTRIM(v_set, ', ');
+
+        IF v_set = '' THEN
+            RAISE EXCEPTION 'No se especifico ningun campo para actualizar.';
+        END IF;
+
+        EXECUTE 'UPDATE Mensaje SET ' || v_set ||
+                ' WHERE id_mensaje = ' || p_id_mensaje;
+
+    ELSIF p_operacion = 'DELETE' THEN
+        DELETE FROM Mensaje WHERE id_mensaje = p_id_mensaje;
+
+    ELSE
+        RAISE EXCEPTION 'Operacion no valida: %. Use INSERT, UPDATE o DELETE.', p_operacion;
+    END IF;
+
+    GET DIAGNOSTICS v_filas = ROW_COUNT;
+    RETURN v_filas;
+END;
+$$ LANGUAGE plpgsql;
+
+--insertar
+--SELECT fn_gestionar_mensaje('INSERT', 228880, 'Hola, tengo una consulta', '2026-09-15', 'Consulta', FALSE, '20084084-5');
+
+-- UPDATE solo el contenido
+--SELECT fn_gestionar_mensaje('UPDATE', 200, p_contenido => 'Hola, tengo otra consulta');
+
+-- DELETE mensaje
+--SELECT fn_gestionar_mensaje('DELETE', 200);
+
+-- ============================================================
+-- TABLA 12: Empresa
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_gestionar_empresa(
+    p_operacion TEXT,
+    p_id_empresa TEXT,
+    p_pagina_web TEXT DEFAULT NULL,
+    p_rut TEXT DEFAULT NULL
+)
+RETURNS INTEGER AS $$
+DECLARE
+    v_filas INTEGER;
+    v_set   TEXT := '';
+BEGIN
+    IF p_operacion = 'INSERT' THEN
+        INSERT INTO Empresa (id_empresa, Pagina_web, Rut)
+        VALUES (p_id_empresa, p_pagina_web, p_rut);
+
+    ELSIF p_operacion = 'UPDATE' THEN
+        IF p_pagina_web IS NOT NULL THEN
+            v_set := v_set || 'Pagina_web = ' || quote_literal(p_pagina_web) || ', ';
+        END IF;
+        IF p_rut IS NOT NULL THEN
+            v_set := v_set || 'Rut = ' || quote_literal(p_rut) || ', ';
+        END IF;
+
+        v_set := RTRIM(v_set, ', ');
+
+        IF v_set = '' THEN
+            RAISE EXCEPTION 'No se especifico ningun campo para actualizar.';
+        END IF;
+
+        EXECUTE 'UPDATE Empresa SET ' || v_set ||
+                ' WHERE id_empresa = ' || quote_literal(p_id_empresa);
+
+    ELSIF p_operacion = 'DELETE' THEN
+        DELETE FROM Empresa WHERE id_empresa = p_id_empresa;
+
+    ELSE
+        RAISE EXCEPTION 'Operacion no valida: %. Use INSERT, UPDATE o DELETE.', p_operacion;
+    END IF;
+
+    GET DIAGNOSTICS v_filas = ROW_COUNT;
+    RETURN v_filas;
+END;
+$$ LANGUAGE plpgsql;
+
+--insert
+--SELECT fn_gestionar_empresa('INSERT', 'EMP002', 'https://www.nuevaempresa.cl', '20084084-5');
+
+-- UPDATE solo la página web
+--SELECT fn_gestionar_empresa('UPDATE', 'EMP002', p_pagina_web => 'https://www.otradireccion.cl');
+
+-- DELETE empresa
+--SELECT fn_gestionar_empresa('DELETE', 'EMP002');
+
+-- ============================================================
+-- TABLA 13: Medio_pago
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_gestionar_medio_pago(
+    p_operacion TEXT,
+    p_id_medio_pago INT,
+    p_tipo_pago TEXT DEFAULT NULL,
+    p_referencia_transaccion TEXT DEFAULT NULL
+)
+RETURNS INTEGER AS $$
+DECLARE
+    v_filas INTEGER;
+    v_set   TEXT := '';
+BEGIN
+    IF p_operacion = 'INSERT' THEN
+        INSERT INTO Medio_pago (id_medio_pago, tipo_pago, referencia_transaccion)
+        VALUES (p_id_medio_pago, p_tipo_pago, p_referencia_transaccion);
+
+    ELSIF p_operacion = 'UPDATE' THEN
+        IF p_tipo_pago IS NOT NULL THEN
+            v_set := v_set || 'tipo_pago = ' || quote_literal(p_tipo_pago) || ', ';
+        END IF;
+        IF p_referencia_transaccion IS NOT NULL THEN
+            v_set := v_set || 'referencia_transaccion = ' || quote_literal(p_referencia_transaccion) || ', ';
+        END IF;
+
+        v_set := RTRIM(v_set, ', ');
+
+        IF v_set = '' THEN
+            RAISE EXCEPTION 'No se especifico ningun campo para actualizar.';
+        END IF;
+
+        EXECUTE 'UPDATE Medio_pago SET ' || v_set ||
+                ' WHERE id_medio_pago = ' || p_id_medio_pago;
+
+    ELSIF p_operacion = 'DELETE' THEN
+        DELETE FROM Medio_pago WHERE id_medio_pago = p_id_medio_pago;
+
+    ELSE
+        RAISE EXCEPTION 'Operacion no valida: %. Use INSERT, UPDATE o DELETE.', p_operacion;
+    END IF;
+
+    GET DIAGNOSTICS v_filas = ROW_COUNT;
+    RETURN v_filas;
+END;
+$$ LANGUAGE plpgsql;
+
+-- UPDATE solo el tipo de pago
+--SELECT fn_gestionar_medio_pago('UPDATE', 388888, p_tipo_pago => 'Transferencia');
+
+-- DELETE medio de pago
+--SELECT fn_gestionar_medio_pago('DELETE', 388888);
+
+-- ============================================================
+-- TABLA 14: Cotizacion
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_gestionar_cotizacion(
+    p_operacion TEXT,
+    p_id_cotizacion INT,
+    p_fecha_emision DATE DEFAULT NULL,
+    p_fecha_vencimiento DATE DEFAULT NULL,
+    p_estado TEXT DEFAULT NULL,
+    p_moneda TEXT DEFAULT NULL,
+    p_rut TEXT DEFAULT NULL
+)
+RETURNS INTEGER AS $$
+DECLARE
+    v_filas INTEGER;
+    v_set   TEXT := '';
+BEGIN
+    IF p_operacion = 'INSERT' THEN
+        INSERT INTO Cotizacion (id_cotizacion, Fecha_emision, Fecha_vencimiento, Estado, Moneda, Rut)
+        VALUES (p_id_cotizacion, p_fecha_emision, p_fecha_vencimiento,
+                COALESCE(p_estado, 'Pendiente'), p_moneda, p_rut);
+
+    ELSIF p_operacion = 'UPDATE' THEN
+        IF p_fecha_emision IS NOT NULL THEN
+            v_set := v_set || 'Fecha_emision = ' || quote_literal(p_fecha_emision) || ', ';
+        END IF;
+        IF p_fecha_vencimiento IS NOT NULL THEN
+            v_set := v_set || 'Fecha_vencimiento = ' || quote_literal(p_fecha_vencimiento) || ', ';
+        END IF;
+        IF p_estado IS NOT NULL THEN
+            v_set := v_set || 'Estado = ' || quote_literal(p_estado) || ', ';
+        END IF;
+        IF p_moneda IS NOT NULL THEN
+            v_set := v_set || 'Moneda = ' || quote_literal(p_moneda) || ', ';
+        END IF;
+        IF p_rut IS NOT NULL THEN
+            v_set := v_set || 'Rut = ' || quote_literal(p_rut) || ', ';
+        END IF;
+
+        v_set := RTRIM(v_set, ', ');
+
+        IF v_set = '' THEN
+            RAISE EXCEPTION 'No se especifico ningun campo para actualizar.';
+        END IF;
+
+        EXECUTE 'UPDATE Cotizacion SET ' || v_set ||
+                ' WHERE id_cotizacion = ' || p_id_cotizacion;
+
+    ELSIF p_operacion = 'DELETE' THEN
+        DELETE FROM Cotizacion WHERE id_cotizacion = p_id_cotizacion;
+
+    ELSE
+        RAISE EXCEPTION 'Operacion no valida: %. Use INSERT, UPDATE o DELETE.', p_operacion;
+    END IF;
+
+    GET DIAGNOSTICS v_filas = ROW_COUNT;
+    RETURN v_filas;
+END;
+$$ LANGUAGE plpgsql;
+
+-- UPDATE solo el estado
+--SELECT fn_gestionar_cotizacion('UPDATE', 500, p_estado => 'Aprobada');
+
+
+-- ============================================================
+-- TABLA 15: Cotizacion_Montos
+-- ============================================================
+-- Función INSERTAR
+CREATE OR REPLACE FUNCTION fn_insertar_cotizacion_montos(
+    p_id_cotizacion INT,
+    p_subtotal DECIMAL(10,2),
+    p_monto_envio DECIMAL(10,2),
+    p_iva DECIMAL(5,2)
+) 
+RETURNS VOID AS $$
+DECLARE
+    v_monto_impuesto DECIMAL(10,2);
+BEGIN
+    v_monto_impuesto := p_subtotal * (p_iva / 100);
+
+    INSERT INTO Cotizacion_Montos (
+        id_cotizacion, subtotal, monto_impuesto, monto_envio, iva
+    ) VALUES (
+        p_id_cotizacion, p_subtotal, v_monto_impuesto, p_monto_envio, p_iva
+    );
+END;
+$$ LANGUAGE plpgsql;
+
+-- Función EDITAR
+CREATE OR REPLACE FUNCTION fn_actualizar_cotizacion_montos(
+    p_id_cotizacion INT,
+    p_subtotal DECIMAL(10,2),
+    p_monto_envio DECIMAL(10,2),
+    p_iva DECIMAL(5,2)
+) 
+RETURNS VOID AS $$
+DECLARE
+    v_monto_impuesto DECIMAL(10,2);
+BEGIN
+    v_monto_impuesto := p_subtotal * (p_iva / 100);
+
+    UPDATE Cotizacion_Montos
+    SET subtotal = p_subtotal,
+        monto_impuesto = v_monto_impuesto,
+        monto_envio = p_monto_envio,
+        iva = p_iva
+    WHERE id_cotizacion = p_id_cotizacion;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Función ELIMINAR
+CREATE OR REPLACE FUNCTION fn_eliminar_cotizacion_montos(
+    p_id_cotizacion INT
+) 
+RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Cotizacion_Montos
+    WHERE id_cotizacion = p_id_cotizacion;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT fn_insertar_cotizacion_montos(500, 1000.00, 3000.00, 19.00);
+-- SELECT fn_actualizar_cotizacion_montos(500, 1500.00, 3000.00, 19.00);
+-- SELECT fn_eliminar_cotizacion_montos(500);
+
+-- ============================================================
+-- TABLA 16: Detalle_Cotizacion
+-- ============================================================
+-- 1. INSERTAR
+CREATE OR REPLACE FUNCTION fn_insertar_detalle_cotizacion(
+    p_id_detalle_cotizacion INT,
+    p_cantidad INT,
+    p_precio_unitario DECIMAL(10,2),
+    p_descripcion VARCHAR(100),
+    p_id_cotizacion INT
+) 
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Detalle_Cotizacion (
+        id_detalle_cotizacion, cantidad, precio_unitario, descripcion, id_cotizacion
+    ) VALUES (
+        p_id_detalle_cotizacion, p_cantidad, p_precio_unitario, p_descripcion, p_id_cotizacion
+    );
+END;
+$$ LANGUAGE plpgsql;
+
+-- 2. EDITAR 
+CREATE OR REPLACE FUNCTION fn_actualizar_detalle_cotizacion(
+    p_id_detalle_cotizacion INT,
+    p_cantidad INT,
+    p_precio_unitario DECIMAL(10,2),
+    p_descripcion VARCHAR(100)
+) 
+RETURNS VOID AS $$
+BEGIN
+    UPDATE Detalle_Cotizacion
+    SET cantidad = p_cantidad,
+        precio_unitario = p_precio_unitario,
+        descripcion = p_descripcion
+    WHERE id_detalle_cotizacion = p_id_detalle_cotizacion;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 3. ELIMINAR
+CREATE OR REPLACE FUNCTION fn_eliminar_detalle_cotizacion(
+    p_id_detalle_cotizacion INT
+) 
+RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Detalle_Cotizacion
+    WHERE id_detalle_cotizacion = p_id_detalle_cotizacion;
+END;
+$$ LANGUAGE plpgsql;
+-- SELECT fn_insertar_detalle_cotizacion(1, 2, 500.00, 'Producto A', 500);
+-- SELECT fn_actualizar_detalle_cotizacion(1, 3, 500.00, 'Producto A');
+-- SELECT fn_eliminar_detalle_cotizacion(1);
+-- ============================================================
+-- TABLA 17: Detalle_Cotizacion_Subtotales
+-- ============================================================
+-- 1. Función INSERTAR
+CREATE OR REPLACE FUNCTION fn_insertar_detalle_subtotal(
+    p_cantidad INT,
+    p_precio_unitario DECIMAL(10,2)
+) 
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Detalle_Cotizacion_Subtotales (
+        cantidad, precio_unitario, subtotal
+    ) VALUES (
+        p_cantidad, p_precio_unitario, (p_cantidad * p_precio_unitario)
+    )
+    ON CONFLICT (cantidad, precio_unitario) 
+    DO UPDATE SET 
+        subtotal = EXCLUDED.subtotal;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 2. Función EDITAR (Actualiza el precio unitario según la cantidad)
+CREATE OR REPLACE FUNCTION fn_actualizar_detalle_subtotal(
+    p_cantidad INT,
+    p_nuevo_precio_unitario DECIMAL(10,2)
+) 
+RETURNS VOID AS $$
+BEGIN
+    UPDATE Detalle_Cotizacion_Subtotales
+    SET precio_unitario = p_nuevo_precio_unitario,
+        subtotal = (p_cantidad * p_nuevo_precio_unitario)
+    WHERE cantidad = p_cantidad;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 3. Función ELIMINAR
+CREATE OR REPLACE FUNCTION fn_eliminar_detalle_subtotal(
+    p_cantidad INT,
+    p_precio_unitario DECIMAL(10,2)
+) 
+RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Detalle_Cotizacion_Subtotales
+    WHERE cantidad = p_cantidad 
+      AND precio_unitario = p_precio_unitario;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT fn_insertar_detalle_subtotal(2, 500.00);
+-- SELECT fn_actualizar_detalle_subtotal(2, 600.00);
+-- SELECT fn_eliminar_detalle_subtotal(2, 600.00);
+
+-- ============================================================
+-- TABLA 18: Compra
+-- ============================================================
+-- 1. INSERTAR
+CREATE OR REPLACE FUNCTION fn_insertar_compra(
+    p_id_compra INT,
+    p_fecha_compra DATE,
+    p_moneda VARCHAR(10),
+    p_modalidad_entrega VARCHAR(20),
+    p_total_pagado DECIMAL(10,2),
+    p_rut VARCHAR(15),
+    p_id_detalle_cotizacion INT,
+    p_id_medio_pago INT
+) 
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Compra (
+        id_compra, fecha_compra, moneda, modalidad_entrega, total_pagado, rut, id_detalle_cotizacion, id_medio_pago
+    ) VALUES (
+        p_id_compra, p_fecha_compra, p_moneda, p_modalidad_entrega, p_total_pagado, p_rut, p_id_detalle_cotizacion, p_id_medio_pago
+    );
+END;
+$$ LANGUAGE plpgsql;
+
+-- 2. EDITAR 
+CREATE OR REPLACE FUNCTION fn_actualizar_compra(
+    p_id_compra INT,
+    p_fecha_compra DATE,
+    p_moneda VARCHAR(10),
+    p_modalidad_entrega VARCHAR(20),
+    p_total_pagado DECIMAL(10,2)
+) 
+RETURNS VOID AS $$
+BEGIN
+    UPDATE Compra
+    SET fecha_compra = p_fecha_compra,
+        moneda = p_moneda,
+        modalidad_entrega = p_modalidad_entrega,
+        total_pagado = p_total_pagado
+    WHERE id_compra = p_id_compra;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 3. ELIMINAR
+CREATE OR REPLACE FUNCTION fn_eliminar_compra(
+    p_id_compra INT
+) 
+RETURNS VOID AS $$
+BEGIN
+    -- 1. Eliminar dependencias en la tabla realiza
+    DELETE FROM realiza
+    WHERE id_compra = p_id_compra;
+
+    -- 2. Eliminar dependencias en la tabla Detalle_Compra
+    DELETE FROM Detalle_Compra
+    WHERE id_compra = p_id_compra;
+
+    -- 3. Eliminar el registro principal
+    DELETE FROM Compra
+    WHERE id_compra = p_id_compra;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT fn_insertar_compra(1, '2026-04-01', 'CLP', 'Despacho', 5000.00, '20084084-5', 1, 300);
+-- SELECT fn_actualizar_compra(1, '2026-04-01', 'CLP', 'Despacho', 5500.00);
+-- SELECT fn_eliminar_compra(1);
+-- ============================================================
+-- TABLA 19: Detalle_Compra
+-- ============================================================
+-- 1. INSERTAR (con ON CONFLICT para evitar si esta duplicado)
+CREATE OR REPLACE FUNCTION fn_insertar_detalle_compra(
+    p_id_detalle_compra INT,
+    p_cantidad INT,
+    p_precio_vendido DECIMAL(10,2),
+    p_id_compra INT
+) 
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Detalle_Compra (
+        id_detalle_compra, cantidad, precio_vendido, id_compra
+    ) VALUES (
+        p_id_detalle_compra, p_cantidad, p_precio_vendido, p_id_compra
+    )
+    ON CONFLICT (id_detalle_compra) 
+    DO UPDATE SET 
+        cantidad = EXCLUDED.cantidad,
+        precio_vendido = EXCLUDED.precio_vendido,
+        id_compra = EXCLUDED.id_compra;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 2. EDITAR 
+CREATE OR REPLACE FUNCTION fn_actualizar_detalle_compra(
+    p_id_detalle_compra INT,
+    p_cantidad INT,
+    p_precio_vendido DECIMAL(10,2)
+) 
+RETURNS VOID AS $$
+BEGIN
+    UPDATE Detalle_Compra
+    SET cantidad = p_cantidad,
+        precio_vendido = p_precio_vendido
+    WHERE id_detalle_compra = p_id_detalle_compra;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 3. ELIMINAR
+CREATE OR REPLACE FUNCTION fn_eliminar_detalle_compra(
+    p_id_detalle_compra INT
+) 
+RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Detalle_Compra
+    WHERE id_detalle_compra = p_id_detalle_compra;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT fn_insertar_detalle_compra(1, 2, 500.00, 1);
+-- SELECT fn_actualizar_detalle_compra(1, 3, 500.00);
+-- SELECT fn_eliminar_detalle_compra(1);
+-- ============================================================
+-- TABLA 20: Detalle_Compra_Subtotales
+-- ============================================================
+-- 1. INSERTAR 
+CREATE OR REPLACE FUNCTION fn_insertar_detalle_compra_subtotal(
+    p_cantidad INT,
+    p_precio_vendido DECIMAL(10,2)
+) 
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Detalle_Compra_Subtotales (
+        cantidad, precio_vendido, subtotal
+    ) VALUES (
+        p_cantidad, p_precio_vendido, (p_cantidad * p_precio_vendido)
+    )
+    ON CONFLICT (cantidad, precio_vendido) 
+    DO UPDATE SET 
+        subtotal = EXCLUDED.subtotal;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 2. EDITAR 
+CREATE OR REPLACE FUNCTION fn_actualizar_detalle_compra_subtotal(
+    p_cantidad INT,
+    p_nuevo_precio_vendido DECIMAL(10,2)
+) 
+RETURNS VOID AS $$
+BEGIN
+    UPDATE Detalle_Compra_Subtotales
+    SET precio_vendido = p_nuevo_precio_vendido,
+        subtotal = (p_cantidad * p_nuevo_precio_vendido)
+    WHERE cantidad = p_cantidad;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 3. ELIMINAR 
+CREATE OR REPLACE FUNCTION fn_eliminar_detalle_compra_subtotal(
+    p_cantidad INT,
+    p_precio_vendido DECIMAL(10,2)
+) 
+RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Detalle_Compra_Subtotales
+    WHERE cantidad = p_cantidad 
+      AND precio_vendido = p_precio_vendido;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT fn_insertar_detalle_compra_subtotal(2, 500.00);
+-- SELECT fn_actualizar_detalle_compra_subtotal(2, 600.00);
+-- SELECT fn_eliminar_detalle_compra_subtotal(2, 600.00);
+
+-- ============================================================
+-- TABLA 21: Reembolso
+-- ============================================================
+-- 1. INSERTAR
+CREATE OR REPLACE FUNCTION fn_insertar_reembolso(
+    p_id_reembolso INT,
+    p_monto_reembolsado DECIMAL(10,2),
+    p_metodo_reembolso VARCHAR(50),
+    p_id_compra INT
+) 
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Reembolso (
+        id_reembolso, monto_reembolsado, metodo_reembolso, id_compra
+    ) VALUES (
+        p_id_reembolso, p_monto_reembolsado, p_metodo_reembolso, p_id_compra
+    )
+    ON CONFLICT (id_compra) 
+    DO UPDATE SET 
+        monto_reembolsado = EXCLUDED.monto_reembolsado,
+        metodo_reembolso = EXCLUDED.metodo_reembolso,
+        id_reembolso = EXCLUDED.id_reembolso;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 2. EDITAR
+CREATE OR REPLACE FUNCTION fn_actualizar_reembolso(
+    p_id_reembolso INT,
+    p_monto_reembolsado DECIMAL(10,2),
+    p_metodo_reembolso VARCHAR(50)
+) 
+RETURNS VOID AS $$
+BEGIN
+    UPDATE Reembolso
+    SET monto_reembolsado = p_monto_reembolsado,
+        metodo_reembolso = p_metodo_reembolso
+    WHERE id_reembolso = p_id_reembolso;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 3. ELIMINAR
+CREATE OR REPLACE FUNCTION fn_eliminar_reembolso(
+    p_id_reembolso INT
+) 
+RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Reembolso
+    WHERE id_reembolso = p_id_reembolso;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT fn_insertar_reembolso(1, 5000.00, 'Transferencia', 1);
+-- SELECT fn_actualizar_reembolso(1, 4500.00, 'Transferencia');
+-- SELECT fn_eliminar_reembolso(1);
+
+-- ============================================================
+-- TABLA 22: Servicio
+-- ============================================================
+CREATE OR REPLACE FUNCTION agregar_servicio(
+    p_id_servicio INT,
+    p_precio DECIMAL(10,2),
+    p_descripcion VARCHAR(100),
+    p_nombre VARCHAR(20),
+    p_disponibilidad BOOLEAN,
+    p_rut VARCHAR(15),
+    p_id_oferta INT DEFAULT NULL,
+    p_id_detalle_compra INT DEFAULT NULL
+)
+RETURNS VOID AS $$
+BEGIN
+    IF p_precio <= 0 THEN
+        RAISE EXCEPTION 'El precio debe ser mayor que 0';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1
+        FROM Servicio
+        WHERE id_servicio = p_id_servicio
+    ) THEN
+        RAISE EXCEPTION 'El servicio % ya existe', p_id_servicio;
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM Usuario
+        WHERE Rut = p_rut
+    ) THEN
+        RAISE EXCEPTION 'El usuario con RUT % no existe', p_rut;
+    END IF;
+
+    IF p_id_oferta IS NOT NULL AND NOT EXISTS (
+        SELECT 1
+        FROM Oferta
+        WHERE id_oferta = p_id_oferta
+    ) THEN
+        RAISE EXCEPTION 'La oferta % no existe', p_id_oferta;
+    END IF;
+
+    IF p_id_detalle_compra IS NOT NULL AND NOT EXISTS (
+        SELECT 1
+        FROM Detalle_Compra
+        WHERE id_detalle_compra = p_id_detalle_compra
+    ) THEN
+        RAISE EXCEPTION 'El detalle de compra % no existe', p_id_detalle_compra;
+    END IF;
+
+    INSERT INTO Servicio (
+        id_servicio,
+        precio,
+        descripcion,
+        nombre,
+        disponibilidad,
+        rut,
+        id_oferta,
+        id_detalle_compra
+    )
+    VALUES (
+        p_id_servicio,
+        p_precio,
+        p_descripcion,
+        p_nombre,
+        p_disponibilidad,
+        p_rut,
+        p_id_oferta,
+        p_id_detalle_compra
+    );
+END;
+$$ LANGUAGE plpgsql;
+
+-- Modificar servicio
+CREATE OR REPLACE FUNCTION modificar_servicio(
+    p_id_servicio INT,
+    p_precio DECIMAL(10,2),
+    p_descripcion VARCHAR(100),
+    p_nombre VARCHAR(20),
+    p_disponibilidad BOOLEAN,
+    p_rut VARCHAR(15),
+    p_id_oferta INT DEFAULT NULL,
+    p_id_detalle_compra INT DEFAULT NULL
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM Servicio
+        WHERE id_servicio = p_id_servicio
+    ) THEN
+        RAISE EXCEPTION 'El servicio % no existe', p_id_servicio;
+    END IF;
+
+    IF p_precio <= 0 THEN
+        RAISE EXCEPTION 'El precio debe ser mayor que 0';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM Usuario
+        WHERE Rut = p_rut
+    ) THEN
+        RAISE EXCEPTION 'El usuario con RUT % no existe', p_rut;
+    END IF;
+
+    IF p_id_oferta IS NOT NULL AND NOT EXISTS (
+        SELECT 1
+        FROM Oferta
+        WHERE id_oferta = p_id_oferta
+    ) THEN
+        RAISE EXCEPTION 'La oferta % no existe', p_id_oferta;
+    END IF;
+
+    IF p_id_detalle_compra IS NOT NULL AND NOT EXISTS (
+        SELECT 1
+        FROM Detalle_Compra
+        WHERE id_detalle_compra = p_id_detalle_compra
+    ) THEN
+        RAISE EXCEPTION 'El detalle de compra % no existe', p_id_detalle_compra;
+    END IF;
+
+    UPDATE Servicio
+    SET precio = p_precio,
+        descripcion = p_descripcion,
+        nombre = p_nombre,
+        disponibilidad = p_disponibilidad,
+        rut = p_rut,
+        id_oferta = p_id_oferta,
+        id_detalle_compra = p_id_detalle_compra
+    WHERE id_servicio = p_id_servicio;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Eliminar servicio
+CREATE OR REPLACE FUNCTION eliminar_servicio(
+    p_id_servicio INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM Servicio
+        WHERE id_servicio = p_id_servicio
+    ) THEN
+        RAISE EXCEPTION 'El servicio % no existe', p_id_servicio;
+    END IF;
+
+    DELETE FROM Servicio
+    WHERE id_servicio = p_id_servicio;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT agregar_servicio(1, 50000.00, 'Diseño de logo', 'Logo', TRUE, '20084084-5', NULL, NULL);
+-- SELECT modificar_servicio(1, 55000.00, 'Diseño de logo actualizado', 'Logo', TRUE, '20084084-5', NULL, NULL);
+-- SELECT eliminar_servicio(1);
+
+-- ============================================================
+-- TABLA 23: Producto
+-- ============================================================
+--agregar producto
+CREATE OR REPLACE FUNCTION agregar_producto(
+    p_id_producto INT, p_precio DECIMAL(10,2), p_descripcion VARCHAR(100),
+    p_nombre VARCHAR(20), p_disponibilidad BOOLEAN, p_stock INT,
+    p_rut VARCHAR(15), p_id_oferta INT DEFAULT NULL, p_id_detalle_compra INT DEFAULT NULL
+)
+RETURNS VOID AS $$
+BEGIN
+    IF p_precio <= 0 THEN RAISE EXCEPTION 'El precio debe ser mayor a 0'; END IF;
+    IF p_stock < 0 THEN RAISE EXCEPTION 'El stock no puede ser negativo'; END IF;
+    IF EXISTS (SELECT 1 FROM Producto WHERE id_producto = p_id_producto) THEN
+        RAISE EXCEPTION 'Ya existe un producto con ID %', p_id_producto;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Usuario WHERE Rut = p_rut) THEN
+        RAISE EXCEPTION 'No existe un usuario con RUT %', p_rut;
+    END IF;
+    IF p_id_oferta IS NOT NULL AND NOT EXISTS (SELECT 1 FROM Oferta WHERE id_oferta = p_id_oferta) THEN
+        RAISE EXCEPTION 'No existe la oferta %', p_id_oferta;
+    END IF;
+    IF p_id_detalle_compra IS NOT NULL AND NOT EXISTS (SELECT 1 FROM Detalle_Compra WHERE id_detalle_compra = p_id_detalle_compra) THEN
+        RAISE EXCEPTION 'No existe el detalle de compra %', p_id_detalle_compra;
+    END IF;
+
+    INSERT INTO Producto VALUES (p_id_producto, p_precio, p_descripcion, p_nombre,
+        p_disponibilidad, p_stock, p_rut, p_id_oferta, p_id_detalle_compra);
+END;
+$$ LANGUAGE plpgsql;
+
+--modificar producto
+CREATE OR REPLACE FUNCTION modificar_producto(
+    p_id_producto INT, p_precio DECIMAL(10,2), p_descripcion VARCHAR(100),
+    p_nombre VARCHAR(20), p_disponibilidad BOOLEAN, p_stock INT,
+    p_rut VARCHAR(15), p_id_oferta INT DEFAULT NULL, p_id_detalle_compra INT DEFAULT NULL
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Producto WHERE id_producto = p_id_producto) THEN
+        RAISE EXCEPTION 'No existe el producto %', p_id_producto;
+    END IF;
+    IF p_precio <= 0 THEN RAISE EXCEPTION 'El precio debe ser mayor a 0'; END IF;
+    IF p_stock < 0 THEN RAISE EXCEPTION 'El stock no puede ser negativo'; END IF;
+    IF NOT EXISTS (SELECT 1 FROM Usuario WHERE Rut = p_rut) THEN
+        RAISE EXCEPTION 'No existe un usuario con RUT %', p_rut;
+    END IF;
+    IF p_id_oferta IS NOT NULL AND NOT EXISTS (SELECT 1 FROM Oferta WHERE id_oferta = p_id_oferta) THEN
+        RAISE EXCEPTION 'No existe la oferta %', p_id_oferta;
+    END IF;
+    IF p_id_detalle_compra IS NOT NULL AND NOT EXISTS (SELECT 1 FROM Detalle_Compra WHERE id_detalle_compra = p_id_detalle_compra) THEN
+        RAISE EXCEPTION 'No existe el detalle de compra %', p_id_detalle_compra;
+    END IF;
+
+    UPDATE Producto SET precio = p_precio, descripcion = p_descripcion, nombre = p_nombre,
+        disponibilidad = p_disponibilidad, stock = p_stock, rut = p_rut,
+        id_oferta = p_id_oferta, id_detalle_compra = p_id_detalle_compra
+    WHERE id_producto = p_id_producto;
+END;
+$$ LANGUAGE plpgsql;
+
+--Eliminar producto
+CREATE OR REPLACE FUNCTION eliminar_producto(p_id_producto INT)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Producto WHERE id_producto = p_id_producto) THEN
+        RAISE EXCEPTION 'No existe el producto %', p_id_producto;
+    END IF;
+
+    DELETE FROM Producto WHERE id_producto = p_id_producto;
+END;
+$$ LANGUAGE plpgsql;
+-- SELECT agregar_producto(1, 1500.00, 'Arroz 1kg', 'Arroz', TRUE, 50, '20084084-5', NULL, NULL);
+-- SELECT modificar_producto(1, 1600.00, 'Arroz 1kg premium', 'Arroz', TRUE, 45, '20084084-5', NULL, NULL);
+-- SELECT eliminar_producto(1);
+
+-- ============================================================
+-- TABLA 24: Favorito
+-- ============================================================
+--Agregar favorito
+CREATE OR REPLACE FUNCTION agregar_favorito(
+    p_id_favorito INT, p_fecha_agregada DATE, p_estado BOOLEAN
+)
+RETURNS VOID AS $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM Favorito WHERE id_favorito = p_id_favorito) THEN
+        RAISE EXCEPTION 'Ya existe un favorito con ID %', p_id_favorito;
+    END IF;
+
+    INSERT INTO Favorito VALUES (p_id_favorito, p_fecha_agregada, p_estado);
+END;
+$$ LANGUAGE plpgsql;
+
+--Modificar favorito
+CREATE OR REPLACE FUNCTION modificar_favorito(
+    p_id_favorito INT, p_fecha_agregada DATE, p_estado BOOLEAN
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Favorito WHERE id_favorito = p_id_favorito) THEN
+        RAISE EXCEPTION 'No existe el favorito %', p_id_favorito;
+    END IF;
+
+    UPDATE Favorito SET Fecha_agregada = p_fecha_agregada, Estado = p_estado
+    WHERE id_favorito = p_id_favorito;
+END;
+$$ LANGUAGE plpgsql;
+
+--Eliminar favorito
+CREATE OR REPLACE FUNCTION eliminar_favorito(p_id_favorito INT)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Favorito WHERE id_favorito = p_id_favorito) THEN
+        RAISE EXCEPTION 'No existe el favorito %', p_id_favorito;
+    END IF;
+
+    DELETE FROM Favorito WHERE id_favorito = p_id_favorito;
+END;
+$$ LANGUAGE plpgsql;
+-- SELECT agregar_favorito(1, '2026-09-01', TRUE);
+-- SELECT modificar_favorito(1, '2026-09-01', FALSE);
+-- SELECT eliminar_favorito(1);
+
+-- ============================================================
+-- TABLA 25: Devolucion
+-- ============================================================
+--Agregar devolucion
+CREATE OR REPLACE FUNCTION agregar_devolucion(
+    p_id_devolucion INT, p_fecha_solicitud DATE, p_motivo VARCHAR(100),
+    p_estado_devolucion VARCHAR(20), p_id_compra INT, p_rut VARCHAR(15),
+    p_id_reembolso INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM Devolucion WHERE id_devolucion = p_id_devolucion) THEN
+        RAISE EXCEPTION 'Ya existe una devolución con ID %', p_id_devolucion;
+    END IF;
+    IF p_fecha_solicitud IS NOT NULL AND p_fecha_solicitud < '1995-01-01' THEN
+        RAISE EXCEPTION 'La fecha de solicitud no puede ser anterior a 1995';
+    END IF;
+    IF p_estado_devolucion NOT IN ('Aprobada','Pendiente','Rechazada') THEN
+        RAISE EXCEPTION 'Estado de devolución no válido';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Compra WHERE id_compra = p_id_compra) THEN
+        RAISE EXCEPTION 'No existe la compra %', p_id_compra;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Usuario WHERE Rut = p_rut) THEN
+        RAISE EXCEPTION 'No existe un usuario con RUT %', p_rut;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Reembolso WHERE id_reembolso = p_id_reembolso) THEN
+        RAISE EXCEPTION 'No existe el reembolso %', p_id_reembolso;
+    END IF;
+
+    INSERT INTO Devolucion VALUES (p_id_devolucion, p_fecha_solicitud, p_motivo,
+        p_estado_devolucion, p_id_compra, p_rut, p_id_reembolso);
+END;
+$$ LANGUAGE plpgsql;
+
+--modificar devolucion
+CREATE OR REPLACE FUNCTION modificar_devolucion(
+    p_id_devolucion INT, p_fecha_solicitud DATE, p_motivo VARCHAR(100),
+    p_estado_devolucion VARCHAR(20), p_id_compra INT, p_rut VARCHAR(15),
+    p_id_reembolso INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Devolucion WHERE id_devolucion = p_id_devolucion) THEN
+        RAISE EXCEPTION 'No existe la devolución %', p_id_devolucion;
+    END IF;
+    IF p_fecha_solicitud IS NOT NULL AND p_fecha_solicitud < '1995-01-01' THEN
+        RAISE EXCEPTION 'La fecha de solicitud no puede ser anterior a 1995';
+    END IF;
+    IF p_estado_devolucion NOT IN ('Aprobada','Pendiente','Rechazada') THEN
+        RAISE EXCEPTION 'Estado de devolución no válido';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Compra WHERE id_compra = p_id_compra) THEN
+        RAISE EXCEPTION 'No existe la compra %', p_id_compra;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Usuario WHERE Rut = p_rut) THEN
+        RAISE EXCEPTION 'No existe un usuario con RUT %', p_rut;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Reembolso WHERE id_reembolso = p_id_reembolso) THEN
+        RAISE EXCEPTION 'No existe el reembolso %', p_id_reembolso;
+    END IF;
+
+    UPDATE Devolucion SET fecha_solicitud = p_fecha_solicitud, motivo = p_motivo,
+        estado_devolucion = p_estado_devolucion, id_compra = p_id_compra,
+        rut = p_rut, id_reembolso = p_id_reembolso
+    WHERE id_devolucion = p_id_devolucion;
+END;
+$$ LANGUAGE plpgsql;
+
+--Eliminar devolucion
+CREATE OR REPLACE FUNCTION eliminar_devolucion(p_id_devolucion INT)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Devolucion WHERE id_devolucion = p_id_devolucion) THEN
+        RAISE EXCEPTION 'No existe la devolución %', p_id_devolucion;
+    END IF;
+
+    DELETE FROM Devolucion WHERE id_devolucion = p_id_devolucion;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT agregar_devolucion(1, '2026-09-01', 'Producto defectuoso', 'Pendiente', 1, '20084084-5', 1);
+-- SELECT modificar_devolucion(1, '2026-09-02', 'Producto defectuoso', 'Aprobada', 1, '20084084-5', 1);
+-- SELECT eliminar_devolucion(1);
+-- ============================================================
+-- TABLA 26: envio
+-- ============================================================
+--Agregar envio
+CREATE OR REPLACE FUNCTION agregar_envio(
+    p_id_envio VARCHAR(50), p_direccion_envio VARCHAR(200), p_fecha_envio DATE,
+    p_fecha_entrega_estimada DATE, p_estado_envio VARCHAR(20),
+    p_codigo_seguimiento VARCHAR(30) DEFAULT NULL, p_id_compra INT DEFAULT NULL
+)
+RETURNS VOID AS $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM envio WHERE id_envio = p_id_envio) THEN
+        RAISE EXCEPTION 'Ya existe un envío con ID %', p_id_envio;
+    END IF;
+    IF p_fecha_envio IS NOT NULL AND p_fecha_envio < '1995-01-01' THEN
+        RAISE EXCEPTION 'La fecha de envío no puede ser anterior a 1995';
+    END IF;
+    IF p_fecha_entrega_estimada IS NOT NULL AND p_fecha_entrega_estimada < '1995-01-01' THEN
+        RAISE EXCEPTION 'La fecha estimada no puede ser anterior a 1995';
+    END IF;
+    IF p_fecha_envio IS NOT NULL AND p_fecha_entrega_estimada IS NOT NULL
+       AND p_fecha_entrega_estimada <= p_fecha_envio THEN
+        RAISE EXCEPTION 'La fecha estimada debe ser posterior a la fecha de envío';
+    END IF;
+    IF p_estado_envio NOT IN ('En Preparacion','Enviado','Entregado') THEN
+        RAISE EXCEPTION 'Estado de envío no válido';
+    END IF;
+    IF p_codigo_seguimiento IS NOT NULL AND NOT EXISTS
+       (SELECT 1 FROM Seguimiento WHERE Codigo_seguimiento = p_codigo_seguimiento) THEN
+        RAISE EXCEPTION 'No existe el código de seguimiento %', p_codigo_seguimiento;
+    END IF;
+    IF p_id_compra IS NOT NULL AND NOT EXISTS
+       (SELECT 1 FROM Compra WHERE id_compra = p_id_compra) THEN
+        RAISE EXCEPTION 'No existe la compra %', p_id_compra;
+    END IF;
+
+    INSERT INTO envio VALUES (p_id_envio, p_direccion_envio, p_fecha_envio,
+        p_fecha_entrega_estimada, p_estado_envio, p_codigo_seguimiento, p_id_compra);
+END;
+$$ LANGUAGE plpgsql;
+
+--Modificar envio
+CREATE OR REPLACE FUNCTION modificar_envio(
+    p_id_envio VARCHAR(50), p_direccion_envio VARCHAR(200), p_fecha_envio DATE,
+    p_fecha_entrega_estimada DATE, p_estado_envio VARCHAR(20),
+    p_codigo_seguimiento VARCHAR(30) DEFAULT NULL, p_id_compra INT DEFAULT NULL
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM envio WHERE id_envio = p_id_envio) THEN
+        RAISE EXCEPTION 'No existe el envío %', p_id_envio;
+    END IF;
+    IF p_fecha_envio IS NOT NULL AND p_fecha_envio < '1995-01-01' THEN
+        RAISE EXCEPTION 'La fecha de envío no puede ser anterior a 1995';
+    END IF;
+    IF p_fecha_entrega_estimada IS NOT NULL AND p_fecha_entrega_estimada < '1995-01-01' THEN
+        RAISE EXCEPTION 'La fecha estimada no puede ser anterior a 1995';
+    END IF;
+    IF p_fecha_envio IS NOT NULL AND p_fecha_entrega_estimada IS NOT NULL
+       AND p_fecha_entrega_estimada <= p_fecha_envio THEN
+        RAISE EXCEPTION 'La fecha estimada debe ser posterior a la fecha de envío';
+    END IF;
+    IF p_estado_envio NOT IN ('En Preparación','Enviado','Entregado') THEN
+        RAISE EXCEPTION 'Estado de envío no válido';
+    END IF;
+    IF p_codigo_seguimiento IS NOT NULL AND NOT EXISTS
+       (SELECT 1 FROM Seguimiento WHERE Codigo_seguimiento = p_codigo_seguimiento) THEN
+        RAISE EXCEPTION 'No existe el código de seguimiento %', p_codigo_seguimiento;
+    END IF;
+    IF p_id_compra IS NOT NULL AND NOT EXISTS
+       (SELECT 1 FROM Compra WHERE id_compra = p_id_compra) THEN
+        RAISE EXCEPTION 'No existe la compra %', p_id_compra;
+    END IF;
+
+    UPDATE envio SET direccion_envio = p_direccion_envio, fecha_envio = p_fecha_envio,
+        fecha_entrega_estimada = p_fecha_entrega_estimada, estado_envio = p_estado_envio,
+        codigo_seguimiento = p_codigo_seguimiento, id_compra = p_id_compra
+    WHERE id_envio = p_id_envio;
+END;
+$$ LANGUAGE plpgsql;
+--Eliminar envio
+CREATE OR REPLACE FUNCTION eliminar_envio(p_id_envio VARCHAR(50))
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM envio WHERE id_envio = p_id_envio) THEN
+        RAISE EXCEPTION 'No existe el envío %', p_id_envio;
+    END IF;
+
+    DELETE FROM envio WHERE id_envio = p_id_envio;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT agregar_envio('ENV001', 'Av. Providencia 1234', '2026-09-01', '2026-09-05', 'Enviado', NULL, 1);
+-- SELECT modificar_envio('ENV001', 'Av. Providencia 1234', '2026-09-01', '2026-09-06', 'Entregado', NULL, 1);
+-- SELECT eliminar_envio('ENV001');
+-- ============================================================
+-- TABLA 27: Marca
+-- ============================================================
+--Agregar Marca
+CREATE OR REPLACE FUNCTION agregar_marca(p_rut VARCHAR(15), p_id_favorito INT)
+RETURNS VOID AS $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM Marca WHERE rut = p_rut AND id_favorito = p_id_favorito) THEN
+        RAISE EXCEPTION 'La marca ya existe para el RUT % y favorito %', p_rut, p_id_favorito;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Usuario WHERE Rut = p_rut) THEN
+        RAISE EXCEPTION 'No existe un usuario con RUT %', p_rut;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Favorito WHERE id_favorito = p_id_favorito) THEN
+        RAISE EXCEPTION 'No existe el favorito %', p_id_favorito;
+    END IF;
+
+    INSERT INTO Marca VALUES (p_rut, p_id_favorito);
+END;
+$$ LANGUAGE plpgsql;
+
+--Modificar marca
+CREATE OR REPLACE FUNCTION modificar_marca(
+    p_rut_actual VARCHAR(15), p_id_favorito_actual INT,
+    p_nuevo_rut VARCHAR(15), p_nuevo_id_favorito INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Marca WHERE rut = p_rut_actual AND id_favorito = p_id_favorito_actual) THEN
+        RAISE EXCEPTION 'No existe la marca indicada';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Usuario WHERE Rut = p_nuevo_rut) THEN
+        RAISE EXCEPTION 'No existe un usuario con RUT %', p_nuevo_rut;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Favorito WHERE id_favorito = p_nuevo_id_favorito) THEN
+        RAISE EXCEPTION 'No existe el favorito %', p_nuevo_id_favorito;
+    END IF;
+    IF EXISTS (SELECT 1 FROM Marca WHERE rut = p_nuevo_rut AND id_favorito = p_nuevo_id_favorito) THEN
+        RAISE EXCEPTION 'La nueva combinación de RUT y favorito ya existe';
+    END IF;
+
+    UPDATE Marca SET rut = p_nuevo_rut, id_favorito = p_nuevo_id_favorito
+    WHERE rut = p_rut_actual AND id_favorito = p_id_favorito_actual;
+END;
+$$ LANGUAGE plpgsql;
+
+--Eliminar Marca
+CREATE OR REPLACE FUNCTION eliminar_marca(p_rut VARCHAR(15), p_id_favorito INT)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Marca WHERE rut = p_rut AND id_favorito = p_id_favorito) THEN
+        RAISE EXCEPTION 'No existe la marca indicada';
+    END IF;
+
+    DELETE FROM Marca WHERE rut = p_rut AND id_favorito = p_id_favorito;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT agregar_marca('20084084-5', 1);
+-- SELECT modificar_marca('20084084-5', 1, '20084084-5', 2);
+-- SELECT eliminar_marca('20084084-5', 2);
+
+-- ============================================================
+-- TABLA 28: Pertenece1
+-- ============================================================
+-- INSERT
+CREATE OR REPLACE FUNCTION ins_pertenece1(INT, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Pertenece1 (id_servicio, id_categoria)
+    VALUES ($1, $2);
+    RAISE NOTICE 'Pertenece1 (servicio=%, categoria=%) insertada', $1, $2;
+END;
+$$ LANGUAGE plpgsql;
+
+-- DELETE
+CREATE OR REPLACE FUNCTION del_pertenece1(INT, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Pertenece1
+    WHERE id_servicio = $1 AND id_categoria = $2;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Pertenece1 (servicio=%, categoria=%) no existe', $1, $2;
+    END IF;
+    RAISE NOTICE 'Pertenece1 (servicio=%, categoria=%) eliminada', $1, $2;
+END;
+$$ LANGUAGE plpgsql;
+
+-- UPDATE
+CREATE OR REPLACE FUNCTION upd_pertenece1(INT, VARCHAR, INT, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    UPDATE Pertenece1
+    SET id_servicio = $3, id_categoria = $4
+    WHERE id_servicio = $1 AND id_categoria = $2;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Pertenece1 (servicio=%, categoria=%) no existe', $1, $2;
+    END IF;
+    RAISE NOTICE 'Pertenece1 (servicio=%, categoria=%) actualizada', $1, $2;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT ins_pertenece1(1, 'CAT001');
+-- SELECT upd_pertenece1(1, 'CAT001', 2, 'CAT002');
+-- SELECT del_pertenece1(2, 'CAT002');
+
+-- ============================================================
+-- TABLA 29: Pertenece2
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_insertar_pertenece2(
+    p_id_producto  INT,
+    p_id_categoria VARCHAR(20)
+) RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Pertenece2(id_producto, id_categoria)
+    VALUES (p_id_producto, p_id_categoria);
+EXCEPTION
+    WHEN unique_violation THEN
+        RAISE NOTICE 'La relación producto % - categoría % ya existe.', p_id_producto, p_id_categoria;
+    WHEN foreign_key_violation THEN
+        RAISE NOTICE 'El producto % o la categoría % no existen.', p_id_producto, p_id_categoria;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION fn_eliminar_pertenece2(
+    p_id_producto  INT,
+    p_id_categoria VARCHAR(20)
+) RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Pertenece2
+    WHERE id_producto = p_id_producto AND id_categoria = p_id_categoria;
+    IF NOT FOUND THEN
+        RAISE NOTICE 'No existe la relación producto % - categoría %.', p_id_producto, p_id_categoria;
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION fn_actualizar_pertenece2(
+    p_id_producto_actual  INT,
+    p_id_categoria_actual VARCHAR(20),
+    p_id_producto_nuevo   INT,
+    p_id_categoria_nueva  VARCHAR(20)
+) RETURNS VOID AS $$
+BEGIN
+    UPDATE Pertenece2
+    SET id_producto  = p_id_producto_nuevo,
+        id_categoria = p_id_categoria_nueva
+    WHERE id_producto = p_id_producto_actual AND id_categoria = p_id_categoria_actual;
+    IF NOT FOUND THEN
+        RAISE NOTICE 'No existe la relación a actualizar (producto % - categoría %).', p_id_producto_actual, p_id_categoria_actual;
+    END IF;
+EXCEPTION
+    WHEN unique_violation THEN
+        RAISE NOTICE 'La nueva relación producto % - categoría % ya existe.', p_id_producto_nuevo, p_id_categoria_nueva;
+    WHEN foreign_key_violation THEN
+        RAISE NOTICE 'El nuevo producto % o categoría % no existen.', p_id_producto_nuevo, p_id_categoria_nueva;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT fn_insertar_pertenece2(1, 'CAT001');
+-- SELECT fn_actualizar_pertenece2(1, 'CAT001', 2, 'CAT002');
+-- SELECT fn_eliminar_pertenece2(2, 'CAT002');
+
+-- ============================================================
+-- TABLA 30: Incluye
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_insertar_incluye(
+    p_id_caracteristica_producto INT,
+    p_id_producto                INT
+) RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Incluye(id_caracteristica_producto, id_producto)
+    VALUES (p_id_caracteristica_producto, p_id_producto);
+EXCEPTION
+    WHEN unique_violation THEN
+        RAISE NOTICE 'La relación característica % - producto % ya existe.', p_id_caracteristica_producto, p_id_producto;
+    WHEN foreign_key_violation THEN
+        RAISE NOTICE 'La característica % o el producto % no existen.', p_id_caracteristica_producto, p_id_producto;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION fn_eliminar_incluye(
+    p_id_caracteristica_producto INT,
+    p_id_producto                INT
+) RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Incluye
+    WHERE id_caracteristica_producto = p_id_caracteristica_producto AND id_producto = p_id_producto;
+    IF NOT FOUND THEN
+        RAISE NOTICE 'No existe la relación característica % - producto %.', p_id_caracteristica_producto, p_id_producto;
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION fn_actualizar_incluye(
+    p_id_caracteristica_actual INT,
+    p_id_producto_actual       INT,
+    p_id_caracteristica_nueva  INT,
+    p_id_producto_nuevo        INT
+) RETURNS VOID AS $$
+BEGIN
+    UPDATE Incluye
+    SET id_caracteristica_producto = p_id_caracteristica_nueva,
+        id_producto                = p_id_producto_nuevo
+    WHERE id_caracteristica_producto = p_id_caracteristica_actual AND id_producto = p_id_producto_actual;
+    IF NOT FOUND THEN
+        RAISE NOTICE 'No existe la relación a actualizar (característica % - producto %).', p_id_caracteristica_actual, p_id_producto_actual;
+    END IF;
+EXCEPTION
+    WHEN unique_violation THEN
+        RAISE NOTICE 'La nueva relación característica % - producto % ya existe.', p_id_caracteristica_nueva, p_id_producto_nuevo;
+    WHEN foreign_key_violation THEN
+        RAISE NOTICE 'La nueva característica % o producto % no existen.', p_id_caracteristica_nueva, p_id_producto_nuevo;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT fn_insertar_incluye(1, 1);
+-- SELECT fn_actualizar_incluye(1, 1, 2, 2);
+-- SELECT fn_eliminar_incluye(2, 2);
+
+-- ============================================================
+-- TABLA 31: Corresponde1
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_insertar_corresponde1(
+    p_id_favorito INT,
+    p_id_producto INT
+) RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Corresponde1(id_favorito, id_producto)
+    VALUES (p_id_favorito, p_id_producto);
+EXCEPTION
+    WHEN unique_violation THEN
+        RAISE NOTICE 'La relación favorito % - producto % ya existe.', p_id_favorito, p_id_producto;
+    WHEN foreign_key_violation THEN
+        RAISE NOTICE 'El favorito % o el producto % no existen.', p_id_favorito, p_id_producto;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION fn_eliminar_corresponde1(
+    p_id_favorito INT,
+    p_id_producto INT
+) RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Corresponde1
+    WHERE id_favorito = p_id_favorito AND id_producto = p_id_producto;
+    IF NOT FOUND THEN
+        RAISE NOTICE 'No existe la relación favorito % - producto %.', p_id_favorito, p_id_producto;
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION fn_actualizar_corresponde1(
+    p_id_favorito_actual INT,
+    p_id_producto_actual INT,
+    p_id_favorito_nuevo  INT,
+    p_id_producto_nuevo  INT
+) RETURNS VOID AS $$
+BEGIN
+    UPDATE Corresponde1
+    SET id_favorito = p_id_favorito_nuevo,
+        id_producto = p_id_producto_nuevo
+    WHERE id_favorito = p_id_favorito_actual AND id_producto = p_id_producto_actual;
+    IF NOT FOUND THEN
+        RAISE NOTICE 'No existe la relación a actualizar (favorito % - producto %).', p_id_favorito_actual, p_id_producto_actual;
+    END IF;
+EXCEPTION
+    WHEN unique_violation THEN
+        RAISE NOTICE 'La nueva relación favorito % - producto % ya existe.', p_id_favorito_nuevo, p_id_producto_nuevo;
+    WHEN foreign_key_violation THEN
+        RAISE NOTICE 'El nuevo favorito % o producto % no existen.', p_id_favorito_nuevo, p_id_producto_nuevo;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT fn_insertar_corresponde1(1, 1);
+-- SELECT fn_actualizar_corresponde1(1, 1, 2, 2);
+-- SELECT fn_eliminar_corresponde1(2, 2);
+
+-- ============================================================
+-- TABLA 32: Corresponde2
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION fn_insertar_corresponde2(
+    p_id_favorito INT,
+    p_id_servicio INT
+) RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Corresponde2(id_favorito, id_servicio)
+    VALUES (p_id_favorito, p_id_servicio);
+EXCEPTION
+    WHEN unique_violation THEN
+        RAISE NOTICE 'La relación favorito % - servicio % ya existe.', p_id_favorito, p_id_servicio;
+    WHEN foreign_key_violation THEN
+        RAISE NOTICE 'El favorito % o el servicio % no existen.', p_id_favorito, p_id_servicio;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION fn_eliminar_corresponde2(
+    p_id_favorito INT,
+    p_id_servicio INT
+) RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Corresponde2
+    WHERE id_favorito = p_id_favorito AND id_servicio = p_id_servicio;
+    IF NOT FOUND THEN
+        RAISE NOTICE 'No existe la relación favorito % - servicio %.', p_id_favorito, p_id_servicio;
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION fn_actualizar_corresponde2(
+    p_id_favorito_actual INT,
+    p_id_servicio_actual INT,
+    p_id_favorito_nuevo  INT,
+    p_id_servicio_nuevo  INT
+) RETURNS VOID AS $$
+BEGIN
+    UPDATE Corresponde2
+    SET id_favorito = p_id_favorito_nuevo,
+        id_servicio = p_id_servicio_nuevo
+    WHERE id_favorito = p_id_favorito_actual AND id_servicio = p_id_servicio_actual;
+    IF NOT FOUND THEN
+        RAISE NOTICE 'No existe la relación a actualizar (favorito % - servicio %).', p_id_favorito_actual, p_id_servicio_actual;
+    END IF;
+EXCEPTION
+    WHEN unique_violation THEN
+        RAISE NOTICE 'La nueva relación favorito % - servicio % ya existe.', p_id_favorito_nuevo, p_id_servicio_nuevo;
+    WHEN foreign_key_violation THEN
+        RAISE NOTICE 'El nuevo favorito % o servicio % no existen.', p_id_favorito_nuevo, p_id_servicio_nuevo;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT fn_insertar_corresponde2(1, 1);
+-- SELECT fn_actualizar_corresponde2(1, 1, 2, 2);
+-- SELECT fn_eliminar_corresponde2(2, 2);
+
+-- ============================================================
+-- TABLA 33: Trata1
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION fn_insertar_trata1(
+    p_id_servicio INT,
+    p_id_pregunta VARCHAR(20),
+    p_id_mensaje  INT
+) RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Trata1(id_servicio, id_pregunta, id_mensaje)
+    VALUES (p_id_servicio, p_id_pregunta, p_id_mensaje);
+EXCEPTION
+    WHEN unique_violation THEN
+        RAISE NOTICE 'La relación servicio % - pregunta % - mensaje % ya existe.', p_id_servicio, p_id_pregunta, p_id_mensaje;
+    WHEN foreign_key_violation THEN
+        RAISE NOTICE 'El servicio %, la pregunta % o el mensaje % no existen.', p_id_servicio, p_id_pregunta, p_id_mensaje;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION fn_eliminar_trata1(
+    p_id_servicio INT,
+    p_id_pregunta VARCHAR(20),
+    p_id_mensaje  INT
+) RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Trata1
+    WHERE id_servicio = p_id_servicio AND id_pregunta = p_id_pregunta AND id_mensaje = p_id_mensaje;
+    IF NOT FOUND THEN
+        RAISE NOTICE 'No existe la relación servicio % - pregunta % - mensaje %.', p_id_servicio, p_id_pregunta, p_id_mensaje;
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION fn_actualizar_trata1(
+    p_id_servicio_actual INT,
+    p_id_pregunta_actual VARCHAR(20),
+    p_id_mensaje_actual  INT,
+    p_id_servicio_nuevo  INT,
+    p_id_pregunta_nuevo  VARCHAR(20),
+    p_id_mensaje_nuevo   INT
+) RETURNS VOID AS $$
+BEGIN
+    UPDATE Trata1
+    SET id_servicio = p_id_servicio_nuevo,
+        id_pregunta = p_id_pregunta_nuevo,
+        id_mensaje  = p_id_mensaje_nuevo
+    WHERE id_servicio = p_id_servicio_actual AND id_pregunta = p_id_pregunta_actual AND id_mensaje = p_id_mensaje_actual;
+    IF NOT FOUND THEN
+        RAISE NOTICE 'No existe la relación a actualizar (servicio % - pregunta % - mensaje %).', p_id_servicio_actual, p_id_pregunta_actual, p_id_mensaje_actual;
+    END IF;
+EXCEPTION
+    WHEN unique_violation THEN
+        RAISE NOTICE 'La nueva relación servicio % - pregunta % - mensaje % ya existe.', p_id_servicio_nuevo, p_id_pregunta_nuevo, p_id_mensaje_nuevo;
+    WHEN foreign_key_violation THEN
+        RAISE NOTICE 'El nuevo servicio %, pregunta % o mensaje % no existen.', p_id_servicio_nuevo, p_id_pregunta_nuevo, p_id_mensaje_nuevo;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT fn_insertar_trata1(1, 'PRG001', 1);
+-- SELECT fn_actualizar_trata1(1, 'PRG001', 1, 2, 'PRG002', 2);
+-- SELECT fn_eliminar_trata1(2, 'PRG002', 2);
+
+-- ============================================================
+-- TABLA 34: Trata2
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_insertar_trata2(
+    p_id_producto INT,
+    p_id_pregunta VARCHAR(20),
+    p_id_mensaje  INT
+) RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Trata2(id_producto, id_pregunta, id_mensaje)
+    VALUES (p_id_producto, p_id_pregunta, p_id_mensaje);
+EXCEPTION
+    WHEN unique_violation THEN
+        RAISE NOTICE 'La relación producto % - pregunta % - mensaje % ya existe.', p_id_producto, p_id_pregunta, p_id_mensaje;
+    WHEN foreign_key_violation THEN
+        RAISE NOTICE 'El producto %, la pregunta % o el mensaje % no existen.', p_id_producto, p_id_pregunta, p_id_mensaje;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION fn_eliminar_trata2(
+    p_id_producto INT,
+    p_id_pregunta VARCHAR(20),
+    p_id_mensaje  INT
+) RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Trata2
+    WHERE id_producto = p_id_producto AND id_pregunta = p_id_pregunta AND id_mensaje = p_id_mensaje;
+    IF NOT FOUND THEN
+        RAISE NOTICE 'No existe la relación producto % - pregunta % - mensaje %.', p_id_producto, p_id_pregunta, p_id_mensaje;
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION fn_actualizar_trata2(
+    p_id_producto_actual INT,
+    p_id_pregunta_actual VARCHAR(20),
+    p_id_mensaje_actual  INT,
+    p_id_producto_nuevo  INT,
+    p_id_pregunta_nuevo  VARCHAR(20),
+    p_id_mensaje_nuevo   INT
+) RETURNS VOID AS $$
+BEGIN
+    UPDATE Trata2
+    SET id_producto = p_id_producto_nuevo,
+        id_pregunta = p_id_pregunta_nuevo,
+        id_mensaje  = p_id_mensaje_nuevo
+    WHERE id_producto = p_id_producto_actual AND id_pregunta = p_id_pregunta_actual AND id_mensaje = p_id_mensaje_actual;
+    IF NOT FOUND THEN
+        RAISE NOTICE 'No existe la relación a actualizar (producto % - pregunta % - mensaje %).', p_id_producto_actual, p_id_pregunta_actual, p_id_mensaje_actual;
+    END IF;
+EXCEPTION
+    WHEN unique_violation THEN
+        RAISE NOTICE 'La nueva relación producto % - pregunta % - mensaje % ya existe.', p_id_producto_nuevo, p_id_pregunta_nuevo, p_id_mensaje_nuevo;
+    WHEN foreign_key_violation THEN
+        RAISE NOTICE 'El nuevo producto %, pregunta % o mensaje % no existen.', p_id_producto_nuevo, p_id_pregunta_nuevo, p_id_mensaje_nuevo;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT fn_insertar_trata2(1, 'PRG001', 1);
+-- SELECT fn_actualizar_trata2(1, 'PRG001', 1, 2, 'PRG002', 2);
+-- SELECT fn_eliminar_trata2(2, 'PRG002', 2);
+
+-- ============================================================
+-- TABLA 35: Pide
+-- ============================================================
+-- INSERT
+CREATE OR REPLACE FUNCTION ins_pide(INT, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO Pide (id_devolucion, rut)
+    VALUES ($1, $2);
+    RAISE NOTICE 'Pide (devolucion=%, rut=%) insertada', $1, $2;
+END;
+$$ LANGUAGE plpgsql;
+
+-- DELETE
+CREATE OR REPLACE FUNCTION del_pide(INT, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    DELETE FROM Pide
+    WHERE id_devolucion = $1 AND rut = $2;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Pide (devolucion=%, rut=%) no existe', $1, $2;
+    END IF;
+    RAISE NOTICE 'Pide (devolucion=%, rut=%) eliminada', $1, $2;
+END;
+$$ LANGUAGE plpgsql;
+
+-- UPDATE
+CREATE OR REPLACE FUNCTION upd_pide(INT, VARCHAR, INT, VARCHAR)
+RETURNS VOID AS $$
+BEGIN
+    UPDATE Pide
+    SET id_devolucion = $3, rut = $4
+    WHERE id_devolucion = $1 AND rut = $2;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Pide (devolucion=%, rut=%) no existe', $1, $2;
+    END IF;
+    RAISE NOTICE 'Pide (devolucion=%, rut=%) actualizada', $1, $2;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT ins_pide(1, '20084084-5');
+-- SELECT upd_pide(1, '20084084-5', 2, '20084084-5');
+-- SELECT del_pide(2, '20084084-5');
+
+-- ============================================================
+-- TABLA 36: Resuelve
+-- ============================================================
+--Agregar Resuelve
+CREATE OR REPLACE FUNCTION agregar_resuelve(
+    p_id_devolucion INT,
+    p_rut VARCHAR(15)
+)
+RETURNS VOID AS $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM Resuelve WHERE id_devolucion = p_id_devolucion AND rut = p_rut) THEN
+        RAISE EXCEPTION 'La relación Resuelve ya existe para la devolución % y RUT %', p_id_devolucion, p_rut;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Devolucion WHERE id_devolucion = p_id_devolucion) THEN
+        RAISE EXCEPTION 'No existe la devolución %', p_id_devolucion;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Usuario WHERE Rut = p_rut) THEN
+        RAISE EXCEPTION 'No existe un usuario con RUT %', p_rut;
+    END IF;
+
+    INSERT INTO Resuelve VALUES (p_id_devolucion, p_rut);
+END;
+$$ LANGUAGE plpgsql;
+
+--Modificar Resuelve
+CREATE OR REPLACE FUNCTION modificar_resuelve(
+    p_id_devolucion_actual INT,
+    p_rut_actual VARCHAR(15),
+    p_nuevo_id_devolucion INT,
+    p_nuevo_rut VARCHAR(15)
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Resuelve WHERE id_devolucion = p_id_devolucion_actual AND rut = p_rut_actual) THEN
+        RAISE EXCEPTION 'No existe la relación Resuelve indicada';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Devolucion WHERE id_devolucion = p_nuevo_id_devolucion) THEN
+        RAISE EXCEPTION 'No existe la devolución %', p_nuevo_id_devolucion;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Usuario WHERE Rut = p_nuevo_rut) THEN
+        RAISE EXCEPTION 'No existe un usuario con RUT %', p_nuevo_rut;
+    END IF;
+    IF EXISTS (SELECT 1 FROM Resuelve WHERE id_devolucion = p_nuevo_id_devolucion AND rut = p_nuevo_rut) THEN
+        RAISE EXCEPTION 'La nueva combinación de devolución y RUT ya existe';
+    END IF;
+
+    UPDATE Resuelve
+    SET id_devolucion = p_nuevo_id_devolucion,
+        rut = p_nuevo_rut
+    WHERE id_devolucion = p_id_devolucion_actual AND rut = p_rut_actual;
+END;
+$$ LANGUAGE plpgsql;
+
+--Eliminar Resuelve
+CREATE OR REPLACE FUNCTION eliminar_resuelve(
+    p_id_devolucion INT,
+    p_rut VARCHAR(15)
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Resuelve WHERE id_devolucion = p_id_devolucion AND rut = p_rut) THEN
+        RAISE EXCEPTION 'No existe la relación Resuelve indicada';
+    END IF;
+
+    DELETE FROM Resuelve WHERE id_devolucion = p_id_devolucion AND rut = p_rut;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT agregar_resuelve(1, '20084084-5');
+-- SELECT modificar_resuelve(1, '20084084-5', 2, '20084084-5');
+-- SELECT eliminar_resuelve(2, '20084084-5');
+
+-- ============================================================
+-- TABLA 37: Realiza
+-- ============================================================
+--Agregar Realiza
+CREATE OR REPLACE FUNCTION agregar_realiza(
+    p_id_compra INT,
+    p_rut VARCHAR(15)
+)
+RETURNS VOID AS $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM Realiza WHERE id_compra = p_id_compra AND rut = p_rut) THEN
+        RAISE EXCEPTION 'La relación Realiza ya existe para la compra % y RUT %', p_id_compra, p_rut;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Compra WHERE id_compra = p_id_compra) THEN
+        RAISE EXCEPTION 'No existe la compra %', p_id_compra;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Usuario WHERE Rut = p_rut) THEN
+        RAISE EXCEPTION 'No existe un usuario con RUT %', p_rut;
+    END IF;
+
+    INSERT INTO Realiza VALUES (p_id_compra, p_rut);
+END;
+$$ LANGUAGE plpgsql;
+
+--Modificar Realiza
+CREATE OR REPLACE FUNCTION modificar_realiza(
+    p_id_compra_actual INT,
+    p_rut_actual VARCHAR(15),
+    p_nuevo_id_compra INT,
+    p_nuevo_rut VARCHAR(15)
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Realiza WHERE id_compra = p_id_compra_actual AND rut = p_rut_actual) THEN
+        RAISE EXCEPTION 'No existe la relación Realiza indicada';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Compra WHERE id_compra = p_nuevo_id_compra) THEN
+        RAISE EXCEPTION 'No existe la compra %', p_nuevo_id_compra;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Usuario WHERE Rut = p_nuevo_rut) THEN
+        RAISE EXCEPTION 'No existe un usuario con RUT %', p_nuevo_rut;
+    END IF;
+    IF EXISTS (SELECT 1 FROM Realiza WHERE id_compra = p_nuevo_id_compra AND rut = p_nuevo_rut) THEN
+        RAISE EXCEPTION 'La nueva combinación de compra y RUT ya existe';
+    END IF;
+
+    UPDATE Realiza
+    SET id_compra = p_nuevo_id_compra,
+        rut = p_nuevo_rut
+    WHERE id_compra = p_id_compra_actual AND rut = p_rut_actual;
+END;
+$$ LANGUAGE plpgsql;
+
+--Eliminar Realiza
+CREATE OR REPLACE FUNCTION eliminar_realiza(
+    p_id_compra INT,
+    p_rut VARCHAR(15)
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Realiza WHERE id_compra = p_id_compra AND rut = p_rut) THEN
+        RAISE EXCEPTION 'No existe la relación Realiza indicada';
+    END IF;
+
+    DELETE FROM Realiza WHERE id_compra = p_id_compra AND rut = p_rut;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT agregar_realiza(1, '20084084-5');
+-- SELECT modificar_realiza(1, '20084084-5', 2, '20084084-5');
+-- SELECT eliminar_realiza(2, '20084084-5');
+
+-- ============================================================
+-- TABLA 38: Se_asocia1
+-- ============================================================
+--Agregar Se_asocia1
+CREATE OR REPLACE FUNCTION agregar_se_asocia1(
+    p_id_detalle_cotizacion INT,
+    p_id_servicio INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM Se_asocia1 WHERE id_detalle_cotizacion = p_id_detalle_cotizacion AND id_servicio = p_id_servicio) THEN
+        RAISE EXCEPTION 'La relación Se_asocia1 ya existe para el detalle % y servicio %', p_id_detalle_cotizacion, p_id_servicio;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Detalle_Cotizacion WHERE id_detalle_cotizacion = p_id_detalle_cotizacion) THEN
+        RAISE EXCEPTION 'No existe el detalle de cotización %', p_id_detalle_cotizacion;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Servicio WHERE id_servicio = p_id_servicio) THEN
+        RAISE EXCEPTION 'No existe el servicio %', p_id_servicio;
+    END IF;
+
+    INSERT INTO Se_asocia1 VALUES (p_id_detalle_cotizacion, p_id_servicio);
+END;
+$$ LANGUAGE plpgsql;
+
+--Modificar Se_asocia1
+CREATE OR REPLACE FUNCTION modificar_se_asocia1(
+    p_id_detalle_cotizacion_actual INT,
+    p_id_servicio_actual INT,
+    p_nuevo_id_detalle_cotizacion INT,
+    p_nuevo_id_servicio INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Se_asocia1 WHERE id_detalle_cotizacion = p_id_detalle_cotizacion_actual AND id_servicio = p_id_servicio_actual) THEN
+        RAISE EXCEPTION 'No existe la relación Se_asocia1 indicada';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Detalle_Cotizacion WHERE id_detalle_cotizacion = p_nuevo_id_detalle_cotizacion) THEN
+        RAISE EXCEPTION 'No existe el detalle de cotización %', p_nuevo_id_detalle_cotizacion;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Servicio WHERE id_servicio = p_nuevo_id_servicio) THEN
+        RAISE EXCEPTION 'No existe el servicio %', p_nuevo_id_servicio;
+    END IF;
+    IF EXISTS (SELECT 1 FROM Se_asocia1 WHERE id_detalle_cotizacion = p_nuevo_id_detalle_cotizacion AND id_servicio = p_nuevo_id_servicio) THEN
+        RAISE EXCEPTION 'La nueva combinación de detalle y servicio ya existe';
+    END IF;
+
+    UPDATE Se_asocia1
+    SET id_detalle_cotizacion = p_nuevo_id_detalle_cotizacion,
+        id_servicio = p_nuevo_id_servicio
+    WHERE id_detalle_cotizacion = p_id_detalle_cotizacion_actual AND id_servicio = p_id_servicio_actual;
+END;
+$$ LANGUAGE plpgsql;
+
+--Eliminar Se_asocia1
+CREATE OR REPLACE FUNCTION eliminar_se_asocia1(
+    p_id_detalle_cotizacion INT,
+    p_id_servicio INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Se_asocia1 WHERE id_detalle_cotizacion = p_id_detalle_cotizacion AND id_servicio = p_id_servicio) THEN
+        RAISE EXCEPTION 'No existe la relación Se_asocia1 indicada';
+    END IF;
+
+    DELETE FROM Se_asocia1 WHERE id_detalle_cotizacion = p_id_detalle_cotizacion AND id_servicio = p_id_servicio;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT agregar_se_asocia1(1, 1);
+-- SELECT modificar_se_asocia1(1, 1, 2, 2);
+-- SELECT eliminar_se_asocia1(2, 2);
+
+-- ============================================================
+-- TABLA 39: Se_asocia2
+-- ============================================================
+--Agregar Se_asocia2
+CREATE OR REPLACE FUNCTION agregar_se_asocia2(
+    p_id_detalle_cotizacion INT,
+    p_id_producto INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM Se_asocia2 WHERE id_detalle_cotizacion = p_id_detalle_cotizacion AND id_producto = p_id_producto) THEN
+        RAISE EXCEPTION 'La relación Se_asocia2 ya existe para el detalle % y producto %', p_id_detalle_cotizacion, p_id_producto;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Detalle_Cotizacion WHERE id_detalle_cotizacion = p_id_detalle_cotizacion) THEN
+        RAISE EXCEPTION 'No existe el detalle de cotización %', p_id_detalle_cotizacion;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Producto WHERE id_producto = p_id_producto) THEN
+        RAISE EXCEPTION 'No existe el producto %', p_id_producto;
+    END IF;
+
+    INSERT INTO Se_asocia2 VALUES (p_id_detalle_cotizacion, p_id_producto);
+END;
+$$ LANGUAGE plpgsql;
+
+--Modificar Se_asocia2
+CREATE OR REPLACE FUNCTION modificar_se_asocia2(
+    p_id_detalle_cotizacion_actual INT,
+    p_id_producto_actual INT,
+    p_nuevo_id_detalle_cotizacion INT,
+    p_nuevo_id_producto INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Se_asocia2 WHERE id_detalle_cotizacion = p_id_detalle_cotizacion_actual AND id_producto = p_id_producto_actual) THEN
+        RAISE EXCEPTION 'No existe la relación Se_asocia2 indicada';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Detalle_Cotizacion WHERE id_detalle_cotizacion = p_nuevo_id_detalle_cotizacion) THEN
+        RAISE EXCEPTION 'No existe el detalle de cotización %', p_nuevo_id_detalle_cotizacion;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Producto WHERE id_producto = p_nuevo_id_producto) THEN
+        RAISE EXCEPTION 'No existe el producto %', p_nuevo_id_producto;
+    END IF;
+    IF EXISTS (SELECT 1 FROM Se_asocia2 WHERE id_detalle_cotizacion = p_nuevo_id_detalle_cotizacion AND id_producto = p_nuevo_id_producto) THEN
+        RAISE EXCEPTION 'La nueva combinación de detalle y producto ya existe';
+    END IF;
+
+    UPDATE Se_asocia2
+    SET id_detalle_cotizacion = p_nuevo_id_detalle_cotizacion,
+        id_producto = p_nuevo_id_producto
+    WHERE id_detalle_cotizacion = p_id_detalle_cotizacion_actual AND id_producto = p_id_producto_actual;
+END;
+$$ LANGUAGE plpgsql;
+
+--Eliminar Se_asocia2
+CREATE OR REPLACE FUNCTION eliminar_se_asocia2(
+    p_id_detalle_cotizacion INT,
+    p_id_producto INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Se_asocia2 WHERE id_detalle_cotizacion = p_id_detalle_cotizacion AND id_producto = p_id_producto) THEN
+        RAISE EXCEPTION 'No existe la relación Se_asocia2 indicada';
+    END IF;
+
+    DELETE FROM Se_asocia2 WHERE id_detalle_cotizacion = p_id_detalle_cotizacion AND id_producto = p_id_producto;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT agregar_se_asocia2(1, 1);
+-- SELECT modificar_se_asocia2(1, 1, 2, 2);
+-- SELECT eliminar_se_asocia2(2, 2);
+
+-- ============================================================
+-- TABLA 40: presenta
+-- ============================================================
+--Agregar presenta
+CREATE OR REPLACE FUNCTION agregar_presenta(
+    p_id_caracteristica_servicio INT,
+    p_id_servicio INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM presenta WHERE id_caracteristica_servicio = p_id_caracteristica_servicio AND id_servicio = p_id_servicio) THEN
+        RAISE EXCEPTION 'La relación presenta ya existe para la característica % y servicio %', p_id_caracteristica_servicio, p_id_servicio;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Caracteristica_servicio WHERE id_caracteristica_servicio = p_id_caracteristica_servicio) THEN
+        RAISE EXCEPTION 'No existe la característica de servicio %', p_id_caracteristica_servicio;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Servicio WHERE id_servicio = p_id_servicio) THEN
+        RAISE EXCEPTION 'No existe el servicio %', p_id_servicio;
+    END IF;
+
+    INSERT INTO presenta VALUES (p_id_caracteristica_servicio, p_id_servicio);
+END;
+$$ LANGUAGE plpgsql;
+
+--Modificar presenta
+CREATE OR REPLACE FUNCTION modificar_presenta(
+    p_id_caracteristica_servicio_actual INT,
+    p_id_servicio_actual INT,
+    p_nuevo_id_caracteristica_servicio INT,
+    p_nuevo_id_servicio INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM presenta WHERE id_caracteristica_servicio = p_id_caracteristica_servicio_actual AND id_servicio = p_id_servicio_actual) THEN
+        RAISE EXCEPTION 'No existe la relación presenta indicada';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Caracteristica_servicio WHERE id_caracteristica_servicio = p_nuevo_id_caracteristica_servicio) THEN
+        RAISE EXCEPTION 'No existe la característica de servicio %', EX p_nuevo_id_caracteristica_servicio;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Servicio WHERE id_servicio = p_nuevo_id_servicio) THEN
+        RAISE EXCEPTION 'No existe el servicio %', p_nuevo_id_servicio;
+    END IF;
+    IF EXISTS (SELECT 1 FROM presenta WHERE id_caracteristica_servicio = p_nuevo_id_caracteristica_servicio AND id_servicio = p_nuevo_id_servicio) THEN
+        RAISE EXCEPTION 'La nueva combinación de característica y servicio ya existe';
+    END IF;
+
+    UPDATE presenta
+    SET id_caracteristica_servicio = p_nuevo_id_caracteristica_servicio,
+        id_servicio = p_nuevo_id_servicio
+    WHERE id_caracteristica_servicio = p_id_caracteristica_servicio_actual AND id_servicio = p_id_servicio_actual;
+END;
+$$ LANGUAGE plpgsql;
+
+--Eliminar presenta
+CREATE OR REPLACE FUNCTION eliminar_presenta(
+    p_id_caracteristica_servicio INT,
+    p_id_servicio INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM presenta WHERE id_caracteristica_servicio = p_id_caracteristica_servicio AND id_servicio = p_id_servicio) THEN
+        RAISE EXCEPTION 'No existe la relación presenta indicada';
+    END IF;
+
+    DELETE FROM presenta WHERE id_caracteristica_servicio = p_id_caracteristica_servicio AND id_servicio = p_id_servicio;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT agregar_presenta(1, 1);
+-- SELECT modificar_presenta(1, 1, 2, 2);
+-- SELECT eliminar_presenta(2, 2);
+
+-- ============================================================
+-- TABLA 41: Region
+-- ============================================================
+
+--Agregar region
+CREATE OR REPLACE FUNCTION agregar_region(
+    p_id INT,
+    p_nombre VARCHAR(50)
+)
+RETURNS VOID AS $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM Region WHERE ID = p_id) THEN
+        RAISE EXCEPTION 'Ya existe una región con ID %', p_id;
+    END IF;
+
+    INSERT INTO Region VALUES (p_id, p_nombre);
+END;
+$$ LANGUAGE plpgsql;
+
+--Modificar region
+CREATE OR REPLACE FUNCTION modificar_region(
+    p_id INT,
+    p_nombre VARCHAR(50)
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Region WHERE ID = p_id) THEN
+        RAISE EXCEPTION 'No existe la región %', p_id;
+    END IF;
+
+    UPDATE Region
+    SET Nombre = p_nombre
+    WHERE ID = p_id;
+END;
+$$ LANGUAGE plpgsql;
+
+--Eliminar region
+CREATE OR REPLACE FUNCTION eliminar_region(
+    p_id INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Region WHERE ID = p_id) THEN
+        RAISE EXCEPTION 'No existe la región %', p_id;
+    END IF;
+
+    DELETE FROM Region WHERE ID = p_id;
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- ============================================================
+-- TABLA 42: Provincia
+-- ============================================================
+
+--Agregar provincia
+CREATE OR REPLACE FUNCTION agregar_provincia(
+    p_id INT,
+    p_nombre VARCHAR(50),
+    p_id_region INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM Provincia WHERE ID = p_id) THEN
+        RAISE EXCEPTION 'Ya existe una provincia con ID %', p_id;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Region WHERE ID = p_id_region) THEN
+        RAISE EXCEPTION 'No existe la región %', p_id_region;
+    END IF;
+
+    INSERT INTO Provincia VALUES (p_id, p_nombre, p_id_region);
+END;
+$$ LANGUAGE plpgsql;
+
+--Modificar provincia
+CREATE OR REPLACE FUNCTION modificar_provincia(
+    p_id INT,
+    p_nombre VARCHAR(50),
+    p_id_region INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Provincia WHERE ID = p_id) THEN
+        RAISE EXCEPTION 'No existe la provincia %', p_id;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Region WHERE ID = p_id_region) THEN
+        RAISE EXCEPTION 'No existe la región %', p_id_region;
+    END IF;
+
+    UPDATE Provincia
+    SET Nombre = p_nombre,
+        ID_Region = p_id_region
+    WHERE ID = p_id;
+END;
+$$ LANGUAGE plpgsql;
+
+--Eliminar provincia
+CREATE OR REPLACE FUNCTION eliminar_provincia(
+    p_id INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Provincia WHERE ID = p_id) THEN
+        RAISE EXCEPTION 'No existe la provincia %', p_id;
+    END IF;
+
+    DELETE FROM Provincia WHERE ID = p_id;
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- ============================================================
+-- TABLA 43: Comuna
+-- ============================================================
+
+--Agregar comuna
+CREATE OR REPLACE FUNCTION agregar_comuna(
+    p_id INT,
+    p_nombre VARCHAR(50),
+    p_id_provincia INT,
+    p_superficie DECIMAL(10,2)
+)
+RETURNS VOID AS $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM Comuna WHERE ID = p_id) THEN
+        RAISE EXCEPTION 'Ya existe una comuna con ID %', p_id;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Provincia WHERE ID = p_id_provincia) THEN
+        RAISE EXCEPTION 'No existe la provincia %', p_id_provincia;
+    END IF;
+
+    INSERT INTO Comuna VALUES (p_id, p_nombre, p_id_provincia, p_superficie);
+END;
+$$ LANGUAGE plpgsql;
+
+--Modificar comuna
+CREATE OR REPLACE FUNCTION modificar_comuna(
+    p_id INT,
+    p_nombre VARCHAR(50),
+    p_id_provincia INT,
+    p_superficie DECIMAL(10,2)
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Comuna WHERE ID = p_id) THEN
+        RAISE EXCEPTION 'No existe la comuna %', p_id;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM Provincia WHERE ID = p_id_provincia) THEN
+        RAISE EXCEPTION 'No existe la provincia %', p_id_provincia;
+    END IF;
+
+    UPDATE Comuna
+    SET Nombre = p_nombre,
+        ID_Provincia = p_id_provincia,
+        Superficie = p_superficie
+    WHERE ID = p_id;
+END;
+$$ LANGUAGE plpgsql;
+
+--Eliminar comuna
+CREATE OR REPLACE FUNCTION eliminar_comuna(
+    p_id INT
+)
+RETURNS VOID AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Comuna WHERE ID = p_id) THEN
+        RAISE EXCEPTION 'No existe la comuna %', p_id;
+    END IF;
+
+    DELETE FROM Comuna WHERE ID = p_id;
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- ============================================================
+--  CONSULTAS
+-- ============================================================
+
+-- ============================================================
+-- A1. Total de compradores de un producto en un rango de fechas
+--    
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION fn_total_compradores_producto(
+    p_nombre_producto VARCHAR,
+    p_fecha_inicio    DATE,
+    p_fecha_fin       DATE
+) RETURNS INT AS $$
+DECLARE
+    v_total INT;
+BEGIN
+    SELECT COUNT(DISTINCT rut) INTO v_total
+    FROM Compra
+    WHERE fecha_compra BETWEEN p_fecha_inicio AND p_fecha_fin
+      AND id_detalle_cotizacion IN (
+          SELECT id_detalle_cotizacion FROM Se_asocia2
+          WHERE id_producto IN (
+              SELECT id_producto FROM Producto
+              WHERE nombre LIKE '%' || p_nombre_producto || '%'
+          )
+      );
+    RETURN v_total;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Uso:
+-- SELECT fn_total_compradores_producto('Arroz', '2026-01-01', '2026-12-31');
+
+
+-- ============================================================
+-- A2. Listado de compradores de un producto en un rango de fechas
+--     
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION fn_compradores_producto(
+    p_nombre_producto VARCHAR,
+    p_fecha_inicio    DATE,
+    p_fecha_fin       DATE,
+    p_limite          INT DEFAULT 10,
+    OUT rut           VARCHAR,
+    OUT nombre        VARCHAR,
+    OUT apellido      VARCHAR
+) RETURNS SETOF RECORD AS $$
+BEGIN
+    RETURN QUERY
+    SELECT u.Rut, u.Nombre, u.Apellido
+    FROM Usuario u
+    WHERE u.Rut IN (
+        SELECT DISTINCT c.rut FROM Compra c
+        WHERE c.fecha_compra BETWEEN p_fecha_inicio AND p_fecha_fin
+          AND c.id_detalle_cotizacion IN (
+              SELECT sa.id_detalle_cotizacion FROM Se_asocia2 sa
+              WHERE sa.id_producto IN (
+                  SELECT p.id_producto FROM Producto p
+                  WHERE p.nombre LIKE '%' || p_nombre_producto || '%'
+              )
+          )
+    )
+    LIMIT p_limite;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Uso:
+-- SELECT * FROM fn_compradores_producto('Arroz', '2026-01-01', '2026-12-31', 10);
+
+
+-- ============================================================
+-- A3. Total de clientes que contrataron un servicio en un rango de fechas
+--   
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION fn_total_clientes_servicio(
+    p_nombre_servicio VARCHAR,
+    p_fecha_inicio    DATE,
+    p_fecha_fin       DATE
+) RETURNS INT AS $$
+DECLARE
+    v_total INT;
+BEGIN
+    SELECT COUNT(DISTINCT rut) INTO v_total
+    FROM Compra
+    WHERE fecha_compra BETWEEN p_fecha_inicio AND p_fecha_fin
+      AND id_detalle_cotizacion IN (
+          SELECT id_detalle_cotizacion FROM Se_asocia1
+          WHERE id_servicio IN (
+              SELECT id_servicio FROM Servicio
+              WHERE nombre LIKE '%' || p_nombre_servicio || '%'
+          )
+      );
+    RETURN v_total;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Uso:
+-- SELECT fn_total_clientes_servicio('Diseno', '2026-01-01', '2026-12-31');
+
+
+-- ============================================================
+-- A4. Listado de clientes que contrataron un servicio en un rango de fechas
+--    
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION fn_clientes_servicio(
+    p_nombre_servicio VARCHAR,
+    p_fecha_inicio    DATE,
+    p_fecha_fin       DATE,
+    p_limite          INT DEFAULT 10,
+    OUT rut           VARCHAR,
+    OUT nombre        VARCHAR,
+    OUT apellido      VARCHAR
+) RETURNS SETOF RECORD AS $$
+BEGIN
+    RETURN QUERY
+    SELECT u.Rut, u.Nombre, u.Apellido
+    FROM Usuario u
+    WHERE u.Rut IN (
+        SELECT DISTINCT c.rut FROM Compra c
+        WHERE c.fecha_compra BETWEEN p_fecha_inicio AND p_fecha_fin
+          AND c.id_detalle_cotizacion IN (
+              SELECT id_detalle_cotizacion FROM Se_asocia1
+              WHERE id_servicio IN (
+                  SELECT s.id_servicio FROM Servicio s
+                  WHERE s.nombre LIKE '%' || p_nombre_servicio || '%'
+              )
+          )
+    )
+    LIMIT p_limite;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Uso:
+-- SELECT * FROM fn_clientes_servicio('Diseno', '2026-01-01', '2026-12-31', 10);
+
+
+-- ============================================================
+-- A5. Total de compras y monto pagado por cliente en un mes/año dado,
+--     marcando candidatos a descuento según un umbral de compras
+--     
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION fn_resumen_compras_periodo(
+    p_anio             INT,
+    p_mes              INT,
+    p_min_compras_desc INT DEFAULT 5,
+    p_limite           INT DEFAULT 10,
+    OUT rut            VARCHAR,
+    OUT nombre         VARCHAR,
+    OUT apellido       VARCHAR,
+    OUT total_compras  BIGINT,
+    OUT total_pagado   NUMERIC,
+    OUT descuento      VARCHAR
+) RETURNS SETOF RECORD AS $$
+BEGIN
+    RETURN QUERY
+    SELECT u.Rut, u.Nombre, u.Apellido,
+           comp.total_compras, comp.total_pagado,
+           (CASE WHEN comp.total_compras > p_min_compras_desc
+                 THEN 'Aplica descuento' ELSE 'No aplica' END)::VARCHAR
+    FROM Usuario u
+    JOIN (
+        SELECT c.rut, COUNT(*) AS total_compras,
+               SUM(c.total_pagado) AS total_pagado
+        FROM Compra c
+        WHERE EXTRACT(YEAR FROM c.fecha_compra) = p_anio
+          AND EXTRACT(MONTH FROM c.fecha_compra) = p_mes
+        GROUP BY c.rut
+    ) comp ON u.Rut = comp.rut
+    LIMIT p_limite;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Uso:
+-- SELECT * FROM fn_resumen_compras_periodo(2026, EXTRACT(MONTH FROM CURRENT_DATE)::INT, 5, 10);
+
+
+-- ============================================================
+-- A6. Ventas por producto y vendedor en un rango de fechas,
+--     con el total vendido por cada vendedor
+--    
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION fn_ventas_producto_vendedor(
+    p_fecha_inicio     DATE,
+    p_fecha_fin        DATE,
+    p_limite           INT DEFAULT 10,
+    OUT rut_vendedor   VARCHAR,
+    OUT nombre         VARCHAR,
+    OUT producto       VARCHAR,
+    OUT unidades       BIGINT,
+    OUT monto_producto NUMERIC,
+    OUT total_vendedor NUMERIC
+) RETURNS SETOF RECORD AS $$
+BEGIN
+    RETURN QUERY
+    SELECT u.Rut, u.Nombre,
+           p.nombre,
+           ventas.unidades, ventas.monto_producto, totales.total_vendedor
+    FROM (
+        SELECT sa.id_producto, p2.rut AS rv,
+               COUNT(*) AS unidades,
+               SUM(dc.precio_vendido * dc.cantidad) AS monto_producto
+        FROM Detalle_Compra dc
+        JOIN Compra c      ON dc.id_compra = c.id_compra
+        JOIN Se_asocia2 sa ON c.id_detalle_cotizacion = sa.id_detalle_cotizacion
+        JOIN Producto p2   ON sa.id_producto = p2.id_producto
+        WHERE c.fecha_compra BETWEEN p_fecha_inicio AND p_fecha_fin
+        GROUP BY sa.id_producto, p2.rut
+    ) ventas
+    JOIN (
+        SELECT p3.rut, SUM(dc2.precio_vendido * dc2.cantidad) AS total_vendedor
+        FROM Detalle_Compra dc2
+        JOIN Compra c2      ON dc2.id_compra = c2.id_compra
+        JOIN Se_asocia2 sa2 ON c2.id_detalle_cotizacion = sa2.id_detalle_cotizacion
+        JOIN Producto p3    ON sa2.id_producto = p3.id_producto
+        WHERE c2.fecha_compra BETWEEN p_fecha_inicio AND p_fecha_fin
+        GROUP BY p3.rut
+    ) totales ON ventas.rv = totales.rut
+    JOIN Producto p ON ventas.id_producto = p.id_producto
+    JOIN Usuario u  ON ventas.rv = u.Rut
+    ORDER BY u.Rut, ventas.unidades DESC
+    LIMIT p_limite;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Uso:
+-- SELECT * FROM fn_ventas_producto_vendedor('2026-12-01', '2026-12-31', 10);
+
+
+-- ============================================================
+-- A7. Ventas en fin de semana vs. días hábiles en un rango de fechas
+--     
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION fn_ventas_fin_semana_vs_habil(
+    p_fecha_inicio     DATE,
+    p_fecha_fin        DATE,
+    OUT tipo_dia       VARCHAR,
+    OUT total_compras  BIGINT,
+    OUT total_ingresos NUMERIC
+) RETURNS SETOF RECORD AS $$
+BEGIN
+    RETURN QUERY
+    SELECT
+        (CASE WHEN EXTRACT(DOW FROM fecha_compra) IN (0,6)
+              THEN 'Fin de semana' ELSE 'Dia habil' END)::VARCHAR,
+        COUNT(*), SUM(total_pagado)
+    FROM Compra
+    WHERE fecha_compra BETWEEN p_fecha_inicio AND p_fecha_fin
+    GROUP BY 1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Uso:
+-- SELECT * FROM fn_variacion_ingresos('2026-12-01','2026-12-31','2026-11-01','2026-11-30');
+
+-- ============================================================
+-- A8. 
+--     
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION fn_variacion_ingresos(
+    p_fecha_ini_actual   DATE,
+    p_fecha_fin_actual   DATE,
+    p_fecha_ini_anterior DATE,
+    p_fecha_fin_anterior DATE,
+    OUT ingresos_actual   NUMERIC,
+    OUT ingresos_anterior NUMERIC,
+    OUT variacion_pct     NUMERIC
+) AS $$
+BEGIN
+    SELECT COALESCE(SUM(total_pagado), 0) INTO ingresos_actual
+    FROM Compra
+    WHERE fecha_compra BETWEEN p_fecha_ini_actual AND p_fecha_fin_actual;
+
+    SELECT COALESCE(SUM(total_pagado), 0) INTO ingresos_anterior
+    FROM Compra
+    WHERE fecha_compra BETWEEN p_fecha_ini_anterior AND p_fecha_fin_anterior;
+
+    variacion_pct := ROUND(
+        (ingresos_actual - ingresos_anterior) / NULLIF(ingresos_anterior, 0) * 100
+    , 2);
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- ============================================================
+-- A9. Ventas en un rango de fechas con descuento activo en el producto
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION fn_ventas_con_descuento(
+    p_fecha_inicio          DATE,
+    p_fecha_fin             DATE,
+    p_descuento_minimo      NUMERIC DEFAULT 0,
+    p_limite                INT DEFAULT 10,
+    OUT id_compra            INT,
+    OUT fecha_compra         DATE,
+    OUT total_pagado         NUMERIC,
+    OUT porcentaje_descuento NUMERIC
+) RETURNS SETOF RECORD AS $$
+BEGIN
+    RETURN QUERY
+    SELECT DISTINCT c.id_compra, c.fecha_compra, c.total_pagado,
+                    o.porcentaje_descuento
+    FROM Compra c, Oferta o
+    WHERE c.fecha_compra BETWEEN p_fecha_inicio AND p_fecha_fin
+      AND c.id_detalle_cotizacion IN (
+          SELECT sa.id_detalle_cotizacion FROM Se_asocia2 sa
+          WHERE sa.id_producto IN (
+              SELECT p.id_producto FROM Producto p
+              WHERE p.id_oferta IN (
+                  SELECT o2.id_oferta FROM Oferta o2
+                  WHERE o2.porcentaje_descuento > p_descuento_minimo
+              )
+          )
+      )
+    ORDER BY c.fecha_compra DESC
+    LIMIT p_limite;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Uso:
+-- SELECT * FROM fn_ventas_con_descuento('2026-10-01', '2026-12-31', 0, 10);
+
+-- ============================================================
+-- ============================================================
+-- SECCION B — Georreferenciación y Comportamiento Logístico
+-- ============================================================
+
+-- ============================================================
+-- B.1 Listar ciudades donde se realizo un servicio X
+-- ============================================================
+CREATE OR REPLACE FUNCTION ciudades_servicio(p_id_servicio INT)
+RETURNS SETOF RECORD AS $$
+DECLARE
+    respuesta RECORD;
+BEGIN
+    FOR respuesta IN
+        SELECT DISTINCT c.nombre AS ciudad
+        FROM Servicio s
+        INNER JOIN Se_asocia1 sa
+            ON s.id_servicio = sa.id_servicio
+        INNER JOIN Detalle_Cotizacion dc
+            ON sa.id_detalle_cotizacion = dc.id_detalle_cotizacion
+        INNER JOIN Cotizacion co
+            ON dc.id_cotizacion = co.id_cotizacion
+        INNER JOIN Compra cp
+            ON dc.id_detalle_cotizacion = cp.id_detalle_cotizacion
+        INNER JOIN Direccion d
+            ON co.rut = d.rut
+        INNER JOIN Comuna c
+            ON d.id_comuna = c.id
+        WHERE s.id_servicio = p_id_servicio
+          AND cp.modalidad_entrega = 'Despacho'
+    LOOP
+        RETURN NEXT respuesta;
+    END LOOP;
+
+    RETURN;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Uso:
+-- SELECT * FROM ciudades_servicio(1001) AS (ciudad VARCHAR);
+
+
+-- ============================================================
+-- B.2 Listar ciudades donde se despacho un producto X
+-- ============================================================
+CREATE OR REPLACE FUNCTION ciudades_producto(p_id_producto INT)
+RETURNS SETOF RECORD AS $$
+DECLARE
+    respuesta RECORD;
+BEGIN
+    FOR respuesta IN
+        SELECT DISTINCT c.nombre AS ciudad
+        FROM Producto p
+        INNER JOIN Se_asocia2 sa
+            ON p.id_producto = sa.id_producto
+        INNER JOIN Detalle_Cotizacion dc
+            ON sa.id_detalle_cotizacion = dc.id_detalle_cotizacion
+        INNER JOIN Compra cp
+            ON dc.id_detalle_cotizacion = cp.id_detalle_cotizacion
+        INNER JOIN Usuario u
+            ON cp.rut = u.rut
+        INNER JOIN Direccion d
+            ON u.rut = d.rut
+        INNER JOIN Comuna c
+            ON d.id_comuna = c.id
+        WHERE p.id_producto = p_id_producto
+          AND cp.modalidad_entrega = 'Despacho'
+    LOOP
+        RETURN NEXT respuesta;
+    END LOOP;
+
+    RETURN;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Uso:
+-- SELECT * FROM ciudades_producto(1101) AS (ciudad VARCHAR);
+
+
+-- ============================================================
+-- B.3 Listar productos por vendedor con despacho pendiente
+-- ============================================================
+CREATE OR REPLACE FUNCTION productos_despacho_pendiente()
+RETURNS SETOF RECORD AS $$
+DECLARE
+    respuesta RECORD;
+BEGIN
+    FOR respuesta IN
+        SELECT DISTINCT
+            (u.nombre || ' ' || u.apellido)::VARCHAR AS vendedor,
+            p.nombre::VARCHAR AS producto,
+            e.estado_envio::VARCHAR AS estado
+        FROM Producto p
+        INNER JOIN Usuario u
+            ON p.rut = u.rut
+        INNER JOIN Se_asocia2 sa
+            ON p.id_producto = sa.id_producto
+        INNER JOIN Compra c
+            ON sa.id_detalle_cotizacion = c.id_detalle_cotizacion
+        INNER JOIN envio e
+            ON c.id_compra = e.id_compra
+        WHERE c.modalidad_entrega = 'Despacho'
+          AND e.estado_envio <> 'Entregado'
+    LOOP
+        RETURN NEXT respuesta;
+    END LOOP;
+
+    RETURN;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Uso:
+-- SELECT * FROM productos_despacho_pendiente()
+-- AS (vendedor VARCHAR, producto VARCHAR, estado VARCHAR);
+
+
+-- ============================================================
+-- B.4 Tiempo promedio de transito por empresa
+-- ============================================================
+CREATE OR REPLACE FUNCTION tiempo_promedio_transito()
+RETURNS SETOF RECORD AS $$
+DECLARE
+    respuesta RECORD;
+BEGIN
+    FOR respuesta IN
+        SELECT
+            seg.Empresa_transporte,
+            COUNT(*) AS total_envios,
+            ROUND(
+                AVG(e.fecha_entrega_estimada - e.fecha_envio),
+                1
+            ) AS dias_promedio
+        FROM envio e
+        JOIN Seguimiento seg
+            ON e.codigo_seguimiento = seg.Codigo_seguimiento
+        WHERE e.fecha_entrega_estimada IS NOT NULL
+        GROUP BY seg.Empresa_transporte
+        ORDER BY dias_promedio ASC
+    LOOP
+        RETURN NEXT respuesta;
+    END LOOP;
+
+    RETURN;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Uso:
+-- SELECT * FROM tiempo_promedio_transito()
+-- AS (empresa VARCHAR, total_envios BIGINT, dias_promedio NUMERIC);
+
+
+-- ============================================================
+-- B.5 Regiones con envios > 10 kg
+-- ============================================================
+CREATE OR REPLACE FUNCTION regiones_envios_mayores_10kg()
+RETURNS SETOF RECORD AS $$
+DECLARE
+    respuesta RECORD;
+BEGIN
+    FOR respuesta IN
+        SELECT
+            reg.ID AS id_region,
+            reg.Nombre AS region,
+            COUNT(DISTINCT e.id_envio) AS envios_pesados
+        FROM envio e
+        JOIN Compra c
+            ON e.id_compra = c.id_compra
+        JOIN Direccion d
+            ON c.rut = d.rut
+        JOIN Comuna com
+            ON d.id_comuna = com.ID
+        JOIN Provincia prov
+            ON com.ID_Provincia = prov.ID
+        JOIN Region reg
+            ON prov.ID_Region = reg.ID
+        JOIN Detalle_Cotizacion dc
+            ON c.id_detalle_cotizacion = dc.id_detalle_cotizacion
+        JOIN Se_asocia2 sa
+            ON dc.id_detalle_cotizacion = sa.id_detalle_cotizacion
+        JOIN Producto p
+            ON sa.id_producto = p.id_producto
+        JOIN Incluye i
+            ON p.id_producto = i.id_producto
+        JOIN Caracteristica_producto cp
+            ON i.id_caracteristica_producto = cp.id_caracteristica_producto
+        WHERE cp.Tipo = 'Peso'
+        GROUP BY reg.ID, reg.Nombre
+        HAVING SUM(
+            dc.cantidad *
+            CASE cp.Valor
+                WHEN '500g' THEN 0.5
+                WHEN '1kg'  THEN 1.0
+                WHEN '2kg'  THEN 2.0
+                WHEN '5kg'  THEN 5.0
+                WHEN '10kg' THEN 10.0
+                ELSE 0
+            END
+        ) > 10
+        ORDER BY envios_pesados DESC
+    LOOP
+        RETURN NEXT respuesta;
+    END LOOP;
+
+    RETURN;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Uso:
+-- SELECT * FROM regiones_envios_mayores_10kg()
+-- AS (id_region INT, region VARCHAR, envios_pesados BIGINT);
+
+
+-- ============================================================
+-- B.6 TRIGGER: Calcular costo de envio proyectado
+-- ============================================================
+CREATE OR REPLACE FUNCTION calcular_costo_envio()
+RETURNS TRIGGER AS $$
+DECLARE
+    alto DECIMAL(10,2);
+    ancho DECIMAL(10,2);
+    fondo DECIMAL(10,2);
+    costo DECIMAL(10,2);
+BEGIN
+    alto := 10 + (NEW.id_compra % 15);
+    ancho := 15 + (NEW.id_compra % 20);
+    fondo := 20 + (NEW.id_compra % 25);
+    costo := ROUND(alto * ancho * fondo * 0.5, 2);
+    RAISE NOTICE 'Envio: %, Alto: %, Ancho: %, Fondo: %, Costo proyectado: %',
+        NEW.id_envio, alto, ancho, fondo, costo;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS calcular_costo_envio_trigger ON envio;
+CREATE TRIGGER calcular_costo_envio_trigger
+BEFORE INSERT OR UPDATE ON envio
+FOR EACH ROW EXECUTE FUNCTION calcular_costo_envio();
+
+-- Uso:
+-- INSERT INTO envio (id_envio, direccion_envio, fecha_envio,
+--     fecha_entrega_estimada, estado_envio, codigo_seguimiento, id_compra)
+-- VALUES ('ENVTEST', 'Direccion Test', '2026-01-01', '2026-01-10',
+--     'Enviado', NULL, 701);
+
+
+-- ============================================================
+-- B.7 Comunas de clientes con despacho sin pasaje/sector
+-- ============================================================
+CREATE OR REPLACE FUNCTION comunas_direcciones_sin_sector()
+RETURNS SETOF RECORD AS $$
+DECLARE
+    respuesta RECORD;
+BEGIN
+    FOR respuesta IN
+        SELECT DISTINCT c.nombre AS comuna
+        FROM Usuario u
+        INNER JOIN Compra cp
+            ON u.rut = cp.rut
+        INNER JOIN Direccion d
+            ON u.rut = d.rut
+        INNER JOIN Comuna c
+            ON d.id_comuna = c.id
+        WHERE cp.modalidad_entrega = 'Despacho'
+          AND (d.tipo IS NULL OR d.tipo = '')
+    LOOP
+        RETURN NEXT respuesta;
+    END LOOP;
+
+    RETURN;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Uso:
+-- SELECT * FROM comunas_direcciones_sin_sector() AS (comuna VARCHAR);
+
+
+
+-- C1. Producto mas vendido por cada vendedor
+CREATE OR REPLACE FUNCTION obtener_producto_mas_vendido_por_vendedor(
+    p_rut VARCHAR DEFAULT NULL
+)
+RETURNS TABLE (
+    rut VARCHAR,
+    vendedor_nombre VARCHAR,
+    producto VARCHAR,
+    ventas BIGINT
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        u.Rut,
+        u.Nombre,
+        p.nombre AS producto,
+        v.n AS ventas
+    FROM (
+        SELECT 
+            sa.id_producto,
+            p2.rut,
+            COUNT(*) AS n,
+            ROW_NUMBER() OVER (
+                PARTITION BY p2.rut 
+                ORDER BY COUNT(*) DESC
+            ) AS rnk
+        FROM Se_asocia2 sa
+        JOIN Compra c 
+            ON sa.id_detalle_cotizacion = c.id_detalle_cotizacion
+        JOIN Producto p2 
+            ON sa.id_producto = p2.id_producto
+        GROUP BY sa.id_producto, p2.rut
+    ) v
+    JOIN Producto p 
+        ON v.id_producto = p.id_producto
+    JOIN Usuario u  
+        ON v.rut = u.Rut
+    WHERE v.rnk = 1
+      AND (p_rut IS NULL OR v.rut = p_rut)
+    ORDER BY v.n DESC;
+END;
+$$ LANGUAGE plpgsql;
+
+--SELECT * FROM obtener_producto_mas_vendido_por_vendedor('20774774-0');
+
+-- C2. Servicio mas contratado por cada vendedor
+CREATE OR REPLACE FUNCTION servicio_mas_contratado_por_vendedor(
+    p_rut VARCHAR DEFAULT NULL
+)
+RETURNS TABLE(
+    rut_usuario VARCHAR,
+    nombre_usuario VARCHAR,
+    servicio_mas_contratado VARCHAR,
+    total_contrataciones BIGINT
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        u.Rut::VARCHAR,
+        u.Nombre,
+        s.nombre AS servicio,
+        v.n AS contrataciones
+    FROM (
+        SELECT 
+            sa.id_servicio,
+            s2.rut,
+            COUNT(*) AS n,
+            ROW_NUMBER() OVER (
+                PARTITION BY s2.rut 
+                ORDER BY COUNT(*) DESC
+            ) AS rnk
+        FROM Se_asocia1 sa
+        JOIN Compra c 
+            ON sa.id_detalle_cotizacion = c.id_detalle_cotizacion
+        JOIN Servicio s2 
+            ON sa.id_servicio = s2.id_servicio
+        GROUP BY sa.id_servicio, s2.rut
+    ) v
+    JOIN Servicio s 
+        ON v.id_servicio = s.id_servicio
+    JOIN Usuario u 
+        ON v.rut = u.Rut
+    WHERE v.rnk = 1
+      AND (p_rut IS NULL OR v.rut = p_rut)
+    ORDER BY v.n DESC;
+END;
+$$ LANGUAGE plpgsql;
+
+--SELECT *FROM servicio_mas_contratado_por_vendedor('20000000-1');
+
+-- C3. Preguntas sin responder por producto
+CREATE OR REPLACE FUNCTION preguntas_pendientes_por_producto(
+    p_id_producto INTEGER DEFAULT NULL
+)
+RETURNS TABLE(
+    id_producto INTEGER,
+    nombre_producto VARCHAR,
+    preguntas_pendientes BIGINT
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        p.id_producto,
+        p.nombre,
+        COUNT(t.id_pregunta) AS pendientes
+    FROM Producto p
+    JOIN Trata2 t 
+        ON p.id_producto = t.id_producto
+    JOIN Pregunta pr 
+        ON t.id_pregunta = pr.id_pregunta
+    WHERE pr.Estado = 'Pendiente'
+      AND (p_id_producto IS NULL OR p.id_producto = p_id_producto)
+    GROUP BY p.id_producto, p.nombre
+    ORDER BY pendientes DESC;
+END;
+$$ LANGUAGE plpgsql;
+
+--SELECT * FROM preguntas_pendientes_por_producto(5);
+
+-- C4. Productos de vendedores con calificacion >= 4
+CREATE OR REPLACE FUNCTION productos_emprendedores_destacados(
+    p_calificacion_minima NUMERIC DEFAULT 4.0
+)
+RETURNS TABLE(
+    id_producto INTEGER,
+    nombre_producto VARCHAR,
+    calificacion_emprendedor NUMERIC
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        p.id_producto,
+        p.nombre,
+        u.Calificacion_promedio AS calificacion
+    FROM Producto p
+    JOIN Usuario u 
+        ON p.rut = u.Rut
+    WHERE u.es_emprendedor = TRUE 
+      AND u.Calificacion_promedio >= p_calificacion_minima
+    ORDER BY u.Calificacion_promedio DESC;
+END;
+$$ LANGUAGE plpgsql;
+
+--SELECT * FROM productos_emprendedores_destacados(4.5);
+
+-- C5. Emprendedores con calificacion < 3
+CREATE OR REPLACE FUNCTION emprendedores_baja_calificacion(
+    p_calificacion_maxima NUMERIC DEFAULT 3
+)
+RETURNS TABLE(
+    rut_emprendedor VARCHAR,
+    nombre_emprendedor VARCHAR,
+    apellido_emprendedor VARCHAR,
+    calificacion NUMERIC
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        u.Rut,
+        u.Nombre,
+        u.Apellido,
+        u.Calificacion_promedio AS calificacion
+    FROM Usuario u
+    WHERE u.es_emprendedor = TRUE 
+      AND u.Calificacion_promedio < p_calificacion_maxima
+    ORDER BY u.Calificacion_promedio ASC;
+END;
+$$ LANGUAGE plpgsql;
+
+--SELECT * FROM emprendedores_baja_calificacion(2);
+
+-- C6. Emprendedores sin servicios contratados en 2do semestre 2026
+CREATE OR REPLACE FUNCTION emprendedores_sin_servicios_semestre(
+    p_fecha_inicio DATE,
+    p_fecha_fin DATE
+)
+RETURNS TABLE(
+    rut_emprendedor VARCHAR,
+    nombre_emprendedor VARCHAR,
+    apellido_emprendedor VARCHAR
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT DISTINCT 
+        u.Rut,
+        u.Nombre,
+        u.Apellido
+    FROM Usuario u
+    JOIN Servicio s_base 
+        ON u.Rut = s_base.rut 
+    LEFT JOIN (
+        SELECT DISTINCT s.rut
+        FROM Servicio s
+        JOIN Se_asocia1 sa 
+            ON s.id_servicio = sa.id_servicio
+        JOIN Compra c 
+            ON sa.id_detalle_cotizacion = c.id_detalle_cotizacion
+        WHERE c.fecha_compra BETWEEN p_fecha_inicio AND p_fecha_fin
+    ) servicios_activos 
+        ON u.Rut = servicios_activos.rut
+    WHERE servicios_activos.rut IS NULL 
+      AND u.es_emprendedor = TRUE
+    ORDER BY u.Nombre, u.Apellido;
+END;
+$$ LANGUAGE plpgsql;
+
+--SELECT *FROM emprendedores_sin_servicios_semestre('2026-07-01','2026-12-31');
+
+--C7 palabras de calidad producto
+CREATE OR REPLACE FUNCTION obtener_mensajes_calidad(
+    p_palabra VARCHAR
+)
+RETURNS TABLE(
+    id_mensaje INTEGER,
+    contenido VARCHAR,
+    remitente VARCHAR
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        m.id_mensaje,
+        m.Contenido,
+        u.Nombre AS remitente
+    FROM Mensaje m
+    INNER JOIN Usuario u 
+        ON u.Rut = m.Rut
+    WHERE m.Contenido ~* ('(^|[^[:alnum:]_])' || p_palabra || '([^[:alnum:]_]|$)')
+    ORDER BY m.id_mensaje;
+END;
+$$ LANGUAGE plpgsql;
+
+--SELECT * FROM obtener_mensajes_calidad('excelente');
+
+-- C8. Clientes con mas de 10 mensajes calificaciones
+CREATE OR REPLACE FUNCTION clientes_mas_mensajes(
+    p_minimo_mensajes INTEGER DEFAULT 10
+)
+RETURNS TABLE(
+    rut_cliente VARCHAR,
+    nombre_cliente VARCHAR,
+    total_mensajes BIGINT
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        u.Rut,
+        u.Nombre,
+        (SELECT COUNT(*) 
+         FROM Mensaje 
+         WHERE Rut = u.Rut) AS total_mensajes
+    FROM Usuario u
+    WHERE (SELECT COUNT(*) 
+           FROM Mensaje 
+           WHERE Rut = u.Rut) > p_minimo_mensajes
+    ORDER BY total_mensajes DESC;
+END;
+$$ LANGUAGE plpgsql;
+
+--SELECT * FROM clientes_mas_mensajes(20);
+
+-- C9. Tiempo promedio de respuesta a preguntas (dias)
+CREATE OR REPLACE FUNCTION C9_TiempoPromedioRespuesta(
+    IN p_rut VARCHAR,
+    OUT Rut VARCHAR,
+    OUT Nombre VARCHAR,
+    OUT Apellido VARCHAR,
+    OUT respondidas BIGINT,
+    OUT dias_promedio NUMERIC
+) RETURNS SETOF RECORD AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        u.Rut, 
+        u.Nombre, 
+        u.Apellido,
+        COUNT(pr.id_pregunta) AS respondidas,
+        ROUND(AVG((pr.Fecha_respuesta - pr.Fecha_pregunta)), 1) AS dias_promedio
+    FROM Usuario u
+    JOIN Producto p ON u.Rut = p.rut
+    JOIN Trata2 t   ON p.id_producto = t.id_producto
+    JOIN Pregunta pr ON t.id_pregunta = pr.id_pregunta
+    WHERE u.Rut = p_rut
+      AND pr.Estado = 'Respondida'
+    GROUP BY u.Rut, u.Nombre, u.Apellido;
+END;
+$$ LANGUAGE plpgsql;
+
+--SELECT * FROM C9_TiempoPromedioRespuesta('20084084-5');
+
+
+
+CREATE OR REPLACE FUNCTION C10_MensajesNoLeidosAntiguos(
+    p_dias INTEGER DEFAULT 2
+)
+RETURNS TABLE(
+    id_mensaje INT,
+    Contenido TEXT,
+    Fecha_envio TIMESTAMP,
+    remitente TEXT
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        m.id_mensaje,
+        m.Contenido::TEXT,
+        m.Fecha_envio::TIMESTAMP,
+        (
+            SELECT Nombre
+            FROM Usuario
+            WHERE Rut = m.Rut
+        )::TEXT AS remitente
+    FROM Mensaje m
+    WHERE m.Leido = FALSE
+      AND m.Fecha_envio <= NOW() - (p_dias * INTERVAL '1 DAY')
+    ORDER BY m.Fecha_envio ASC;
+END;
+$$ LANGUAGE plpgsql;
+
+--SELECT * FROM C10_MensajesNoLeidosAntiguos();
+
+-- D1. Servicios NO contratados en un rango de fechas
+CREATE OR REPLACE FUNCTION fn_servicios_no_contratados(p_fecha_inicio date, p_fecha_fin date)
+RETURNS TABLE(id_servicio integer, nombre text) AS $$
+#variable_conflict use_column
+BEGIN
+    RETURN QUERY
+    SELECT s.id_servicio, s.nombre::text
+    FROM Servicio s
+    WHERE s.id_servicio NOT IN (
+        SELECT sa.id_servicio FROM Se_asocia1 sa
+        WHERE sa.id_detalle_cotizacion IN (
+            SELECT c.id_detalle_cotizacion FROM Compra c
+            WHERE c.fecha_compra BETWEEN p_fecha_inicio AND p_fecha_fin
+        )
+    )
+    LIMIT 10;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Ejemplo: SELECT * FROM fn_servicios_no_contratados('2026-12-01', '2026-12-31');
+
+
+-- D2. Pedidos de un vendedor agrupados por categoria (con total, usando ROLLUP)
+CREATE OR REPLACE FUNCTION fn_pedidos_por_categoria(p_rut_vendedor text)
+RETURNS TABLE(
+    rut_vendedor text,
+    vendedor text,
+    categoria text,
+    pedidos bigint,
+    monto_total numeric
+) AS $$
+#variable_conflict use_column
+BEGIN
+    RETURN QUERY
+    SELECT
+        COALESCE(u.Rut, '---')::text,
+        COALESCE(u.Nombre, 'TOTAL')::text,
+        COALESCE(cat.Nombre_categoria, 'TODAS LAS CATEGORIAS')::text,
+        COUNT(DISTINCT c.id_compra),
+        SUM(dc.precio_vendido * dc.cantidad)
+    FROM Compra c
+    JOIN Detalle_Compra dc ON c.id_compra = dc.id_compra
+    JOIN Se_asocia2 sa     ON c.id_detalle_cotizacion = sa.id_detalle_cotizacion
+    JOIN Producto p        ON sa.id_producto = p.id_producto
+    JOIN Usuario u         ON p.rut = u.Rut
+    JOIN Pertenece2 p2     ON p.id_producto = p2.id_producto
+    JOIN Categoria cat     ON p2.id_categoria = cat.id_categoria
+    WHERE u.Rut = p_rut_vendedor
+    GROUP BY ROLLUP(u.Rut, u.Nombre, cat.Nombre_categoria)
+    HAVING u.Rut IS NOT NULL OR (u.Rut IS NULL AND cat.Nombre_categoria IS NULL);
+END;
+$$ LANGUAGE plpgsql;
+
+-- Ejemplo: SELECT * FROM fn_pedidos_por_categoria('20084084-5');
+
+
+-- D3. Clientes que compraron a un vendedor especifico
+CREATE OR REPLACE FUNCTION fn_clientes_de_vendedor(p_rut_vendedor text)
+RETURNS TABLE(rut text, nombre text, apellido text) AS $$
+#variable_conflict use_column
+BEGIN
+    RETURN QUERY
+    SELECT u.Rut::text, u.Nombre::text, u.Apellido::text
+    FROM Usuario u
+    WHERE u.Rut IN (
+        SELECT DISTINCT c.rut FROM Compra c
+        WHERE c.id_detalle_cotizacion IN (
+            SELECT sa.id_detalle_cotizacion FROM Se_asocia2 sa
+            WHERE sa.id_producto IN (
+                SELECT p.id_producto FROM Producto p
+                WHERE p.rut = p_rut_vendedor
+            )
+        )
+    )
+    LIMIT 10;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Ejemplo: SELECT * FROM fn_clientes_de_vendedor('20084084-5');
+
+
+-- D4. Usuarios con rol dual (clientes y emprendedores a la vez)
+CREATE OR REPLACE FUNCTION fn_usuarios_rol_dual()
+RETURNS TABLE(rut text, nombre text, apellido text) AS $$
+#variable_conflict use_column
+BEGIN
+    RETURN QUERY
+    SELECT u.Rut::text, u.Nombre::text, u.Apellido::text
+    FROM Usuario u
+    WHERE u.Rut IN (SELECT c.rut FROM Compra c)
+      AND (u.Rut IN (SELECT p.rut FROM Producto p) OR u.Rut IN (SELECT s.rut FROM Servicio s))
+    LIMIT 10;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Ejemplo: SELECT * FROM fn_usuarios_rol_dual();
+
+
+-- D5. Clientes con favoritos que nunca han comprado
+CREATE OR REPLACE FUNCTION fn_clientes_favoritos_sin_compra()
+RETURNS TABLE(rut text, nombre text, apellido text) AS $$
+#variable_conflict use_column
+BEGIN
+    RETURN QUERY
+    SELECT u.Rut::text, u.Nombre::text, u.Apellido::text
+    FROM Usuario u
+    WHERE u.Rut IN (SELECT m.rut FROM Marca m)
+      AND u.Rut NOT IN (SELECT DISTINCT c.rut FROM Compra c)
+    LIMIT 10;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Ejemplo: SELECT * FROM fn_clientes_favoritos_sin_compra();
+
+
+-- D6. Categorias sin productos ni servicios asociados
+CREATE OR REPLACE FUNCTION fn_categorias_vacias()
+RETURNS TABLE(id_categoria text, nombre_categoria text) AS $$
+#variable_conflict use_column
+BEGIN
+    RETURN QUERY
+    SELECT cat.id_categoria::text, cat.Nombre_categoria::text
+    FROM Categoria cat
+    WHERE NOT EXISTS (SELECT 1 FROM Pertenece2 pe2 WHERE pe2.id_categoria = cat.id_categoria)
+      AND NOT EXISTS (SELECT 1 FROM Pertenece1 pe1 WHERE pe1.id_categoria = cat.id_categoria)
+    LIMIT 10;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Ejemplo: SELECT * FROM fn_categorias_vacias();
+
+
+-- D7. Clientes que compraron en TODAS las categorias (division relacional)
+CREATE OR REPLACE FUNCTION fn_clientes_todas_categorias()
+RETURNS TABLE(rut text, nombre text, apellido text) AS $$
+#variable_conflict use_column
+BEGIN
+    RETURN QUERY
+    SELECT u.Rut::text, u.Nombre::text, u.Apellido::text
+    FROM Usuario u
+    WHERE u.es_cliente = TRUE
+      AND NOT EXISTS (
+          SELECT DISTINCT p3.id_categoria FROM Pertenece2 p3
+          WHERE p3.id_categoria NOT IN (
+              SELECT p2.id_categoria
+              FROM Compra co
+              JOIN Se_asocia2 sa ON co.id_detalle_cotizacion = sa.id_detalle_cotizacion
+              JOIN Pertenece2 p2 ON sa.id_producto = p2.id_producto
+              WHERE co.rut = u.Rut
+          )
+      )
+    LIMIT 10;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Ejemplo: SELECT * FROM fn_clientes_todas_categorias();
+
+
+-- D8. Servicios contratados en mas de N regiones geograficas
+CREATE OR REPLACE FUNCTION fn_servicios_multi_region(p_min_regiones integer DEFAULT 1)
+RETURNS TABLE(id_servicio integer, nombre text, regiones bigint) AS $$
+#variable_conflict use_column
+BEGIN
+    RETURN QUERY
+    SELECT s.id_servicio, s.nombre::text, COUNT(DISTINCT contrats.region_id)
+    FROM Servicio s
+    JOIN (
+        SELECT sa.id_servicio,
+               (SELECT prov.ID_Region FROM Direccion d
+                JOIN Comuna com     ON d.id_comuna = com.ID
+                JOIN Provincia prov ON com.ID_Provincia = prov.ID
+                WHERE d.rut = c.rut LIMIT 1) AS region_id
+        FROM Se_asocia1 sa
+        JOIN Compra c ON sa.id_detalle_cotizacion = c.id_detalle_cotizacion
+    ) contrats ON s.id_servicio = contrats.id_servicio
+    WHERE contrats.region_id IS NOT NULL
+    GROUP BY s.id_servicio, s.nombre
+    HAVING COUNT(DISTINCT contrats.region_id) > p_min_regiones
+    LIMIT 10;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Ejemplo: SELECT * FROM fn_servicios_multi_region(1);
+
+
+-- D9. Pares de productos frecuentes entre clientes en comun
+CREATE OR REPLACE FUNCTION fn_pares_productos_frecuentes(p_limite integer DEFAULT 10)
+RETURNS TABLE(producto_1 text, producto_2 text, clientes_en_comun bigint) AS $$
+#variable_conflict use_column
+BEGIN
+    RETURN QUERY
+    SELECT p1.nombre::text, p2.nombre::text, COUNT(DISTINCT c1.rut)
+    FROM Compra c1
+    JOIN Se_asocia2 sa1 ON c1.id_detalle_cotizacion = sa1.id_detalle_cotizacion
+    JOIN Compra c2      ON c1.rut = c2.rut AND c1.id_compra < c2.id_compra
+    JOIN Se_asocia2 sa2 ON c2.id_detalle_cotizacion = sa2.id_detalle_cotizacion
+    JOIN Producto p1    ON sa1.id_producto = p1.id_producto
+    JOIN Producto p2    ON sa2.id_producto = p2.id_producto
+    WHERE sa1.id_producto <> sa2.id_producto
+    GROUP BY p1.nombre, p2.nombre
+    ORDER BY clientes_en_comun DESC
+    LIMIT p_limite;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Ejemplo: SELECT * FROM fn_pares_productos_frecuentes(10);
+
+-- ============================================================
+-- E. INVENTARIO, COTIZACIONES Y RETORNOS FINANCIEROS
+-- ============================================================
+-- E1. Devoluciones por cliente con producto y motivo
+CREATE OR REPLACE FUNCTION fn_obtener_devoluciones_detalle(p_limite INT DEFAULT 10)
+RETURNS TABLE (
+    servicio VARCHAR,
+    cliente  VARCHAR,
+    rut_cliente VARCHAR,
+    motivo   VARCHAR
+) 
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT
+        (SELECT s.nombre FROM Se_asocia1 sa
+         JOIN Servicio s ON sa.id_servicio = s.id_servicio
+         WHERE sa.id_detalle_cotizacion = c.id_detalle_cotizacion
+         LIMIT 1) AS servicio,
+        (SELECT Nombre FROM Usuario WHERE Rut = c.rut LIMIT 1) AS cliente,
+        c.rut AS rut_cliente,
+        d.motivo
+    FROM Devolucion d
+    JOIN Compra c ON d.id_compra = c.id_compra
+    WHERE c.id_detalle_cotizacion IN (SELECT id_detalle_cotizacion FROM Se_asocia1)
+    LIMIT p_limite;
+END;
+$$;
+
+-- Ejemplo: SELECT * FROM fn_obtener_devoluciones_detalle(10);
+
+
+
+
+-- E2. Productos con ofertas vigentes en 2026: precio con descuento
+CREATE OR REPLACE FUNCTION fn_productos_ofertas_vigentes()
+RETURNS TABLE (
+    producto VARCHAR,
+    precio_original NUMERIC,
+    precio_descuento NUMERIC
+) 
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        p.nombre, 
+        p.precio,
+        ROUND(p.precio * (1 - o.porcentaje_descuento/100.0), 2)
+    FROM Producto p
+    JOIN Oferta o ON p.id_oferta = o.id_oferta
+    WHERE o.fecha_inicio <= '2026-12-31' 
+      AND o.fecha_fin >= '2026-01-01'
+    LIMIT 10;
+END;
+$$;
+
+-- Ejemplo: SELECT * FROM fn_productos_ofertas_vigentes();
+
+
+-- E3. Total reintegrado por devoluciones aprobadas en 2026
+CREATE OR REPLACE FUNCTION fn_total_reintegrado_devoluciones()
+RETURNS TABLE (
+    devoluciones_aprobadas BIGINT,
+    total_reembolsado NUMERIC
+) 
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        COUNT(*)::BIGINT,
+        SUM(monto_reembolsado)
+    FROM Reembolso
+    WHERE id_reembolso IN (
+        SELECT id_reembolso FROM Devolucion
+        WHERE estado_devolucion = 'Aprobada'
+          AND fecha_solicitud BETWEEN '2026-01-01' AND '2026-12-31'
+    );
+END;
+$$;
+
+-- Ejemplo: SELECT * FROM fn_total_reintegrado_devoluciones();
+
+
+-- E4. Favoritos cuya oferta vence en Q1-2026
+CREATE OR REPLACE FUNCTION fn_favoritos_oferta_vence()
+RETURNS TABLE (
+    nombre VARCHAR,
+    vence DATE
+) 
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT DISTINCT
+        p.nombre,
+        o.fecha_fin
+    FROM Producto p
+    JOIN Corresponde1 c1 ON p.id_producto = c1.id_producto
+    JOIN Oferta o ON p.id_oferta = o.id_oferta
+    WHERE o.fecha_fin BETWEEN CURRENT_DATE AND (CURRENT_DATE + INTERVAL '1 DAY')
+    LIMIT 10;
+END;
+$$;
+
+-- Ejemplo: SELECT * FROM fn_favoritos_oferta_vence();
+
+
+-- E5. Tasa de devoluciones por emprendedor
+CREATE OR REPLACE FUNCTION fn_tasa_devolucion_emprendedores()
+RETURNS TABLE (
+    rut VARCHAR,
+    nombre VARCHAR,
+    ventas_totales BIGINT,
+    devoluciones_aprobadas BIGINT,
+    tasa_devolucion_pct NUMERIC
+) 
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        u.Rut, 
+        u.Nombre,
+        COUNT(DISTINCT c.id_compra)::BIGINT,
+        COUNT(DISTINCT d.id_devolucion)::BIGINT,
+        ROUND((COUNT(DISTINCT d.id_devolucion)::numeric / COUNT(DISTINCT c.id_compra)) * 100, 2)
+    FROM Usuario u
+    JOIN Producto p ON u.Rut = p.rut
+    JOIN Se_asocia2 sa ON p.id_producto = sa.id_producto
+    JOIN Compra c ON sa.id_detalle_cotizacion = c.id_detalle_cotizacion
+    LEFT JOIN Devolucion d ON c.id_compra = d.id_compra AND d.estado_devolucion = 'Aprobada'
+    WHERE u.es_emprendedor = TRUE
+    GROUP BY u.Rut, u.Nombre
+    HAVING COUNT(DISTINCT c.id_compra) > 0
+    ORDER BY 5 DESC
+    LIMIT 10;
+END;
+$$;
+
+-- Ejemplo: SELECT * FROM fn_tasa_devolucion_emprendedores();
+
+
+-- E6. Productos con mas de 3 variantes de color y stock > 50
+CREATE OR REPLACE FUNCTION fn_productos_stock_variantes_color()
+RETURNS TABLE (
+    id_producto INT,
+    nombre VARCHAR,
+    stock INT,
+    variantes_color BIGINT
+) 
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        p.id_producto, 
+        p.nombre, 
+        p.stock,
+        (SELECT COUNT(*)::BIGINT FROM Incluye i
+         JOIN Caracteristica_producto cp ON i.id_caracteristica_producto = cp.id_caracteristica_producto
+         WHERE i.id_Producto = p.id_producto AND cp.Tipo = 'Color')
+    FROM Producto p
+    WHERE p.stock > 50
+      AND (SELECT COUNT(*) FROM Incluye i
+           JOIN Caracteristica_producto cp ON i.id_caracteristica_producto = cp.id_caracteristica_producto
+           WHERE i.id_Producto = p.id_producto AND cp.Tipo = 'Color') > 3
+    LIMIT 10;
+END;
+$$;
+
+-- Ejemplo: SELECT * FROM fn_productos_stock_variantes_color();
+
+
+-- E7. Compras con Transferencia canceladas
+CREATE OR REPLACE FUNCTION fn_compras_transferencia_canceladas()
+RETURNS TABLE (
+    id_compras_canceladas INT
+) 
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        c.id_compra
+    FROM Compra c
+    WHERE c.id_medio_pago IN (
+        SELECT id_medio_pago FROM Medio_pago WHERE tipo_pago = 'Transferencia'
+    )
+      AND c.id_medio_pago IN (
+          SELECT mp.id_medio_pago FROM Medio_pago mp
+          WHERE mp.referencia_transaccion IN (
+              SELECT Referencia_transaccion FROM Transaccion WHERE Estado_pago = 'Rechazado'
+          )
+      )
+    LIMIT 10;
+END;
+$$;
+
+-- Ejemplo: SELECT * FROM fn_compras_transferencia_canceladas();
+
+
+-- E8. Vista: favoritos vs tasa de conversion a compra real
+DROP FUNCTION IF EXISTS fn_wishlist_vs_conversion();
+
+CREATE OR REPLACE FUNCTION fn_wishlist_vs_conversion()
+RETURNS TABLE (
+    id_producto INT,
+    nombre VARCHAR,
+    en_favoritos BIGINT,
+    compraron BIGINT,
+    tasa_pct NUMERIC
+) 
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        p.id_producto, 
+        p.nombre,
+        (SELECT COUNT(DISTINCT m.rut)::BIGINT FROM Marca m
+         JOIN Corresponde1 c1 ON m.id_favorito = c1.id_favorito
+         WHERE c1.id_producto = p.id_producto),
+        (SELECT COUNT(DISTINCT Compra.rut)::BIGINT FROM Compra
+         WHERE Compra.id_detalle_cotizacion IN (
+             SELECT Se_asocia2.id_detalle_cotizacion FROM Se_asocia2 WHERE Se_asocia2.id_producto = p.id_producto
+         )),
+        ROUND(
+            (SELECT COUNT(DISTINCT Compra.rut) FROM Compra
+             WHERE Compra.id_detalle_cotizacion IN (
+                 SELECT Se_asocia2.id_detalle_cotizacion FROM Se_asocia2 WHERE Se_asocia2.id_producto = p.id_producto
+             )) * 100.0
+            / NULLIF(
+                (SELECT COUNT(DISTINCT m.rut) FROM Marca m
+                 JOIN Corresponde1 c1 ON m.id_favorito = c1.id_favorito
+                 WHERE c1.id_producto = p.id_producto), 0)
+        , 2)
+    FROM Producto p
+    WHERE EXISTS (SELECT 1 FROM Corresponde1 c_sub WHERE c_sub.id_producto = p.id_producto)
+    ORDER BY 5 ASC NULLS LAST
+    LIMIT 10;
+END;
+$$;
+
+-- Ejemplo: SELECT * FROM fn_wishlist_vs_conversion();
+
+-- ============================================================
+-- F. VALIDACION DEMOGRAFICA Y PATRONES ALFANUMERICOS
+-- ============================================================
+
+-- F1. Edad de cada usuario y segmento menor/mayor de edad
+CREATE OR REPLACE FUNCTION fn_edad_segmento()
+RETURNS TABLE(
+    rut text, nombre text, apellido text,
+    fecha_nacimiento date, edad numeric, segmento text
+) AS $$
+#variable_conflict use_column
+BEGIN
+    RETURN QUERY
+    SELECT u.Rut::text, u.Nombre::text, u.Apellido::text, u.Fecha_nacimiento,
+        DATE_PART('year', AGE(CURRENT_DATE, u.Fecha_nacimiento))::numeric,
+        (CASE WHEN DATE_PART('year', AGE(CURRENT_DATE, u.Fecha_nacimiento)) < 18
+             THEN 'Menor de edad' ELSE 'Mayor de edad' END)::text
+    FROM Usuario u
+    WHERE u.Fecha_nacimiento IS NOT NULL
+    LIMIT 10;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Ejemplo: SELECT * FROM fn_edad_segmento();
+
+
+-- F2. Servicios contratados por menores de edad
+CREATE OR REPLACE FUNCTION fn_servicios_menores()
+RETURNS TABLE(rut text, nombre text, edad numeric, servicio text) AS $$
+#variable_conflict use_column
+BEGIN
+    RETURN QUERY
+    SELECT u.Rut::text, u.Nombre::text,
+        DATE_PART('year', AGE(CURRENT_DATE, u.Fecha_nacimiento))::numeric,
+        (SELECT s.nombre FROM Servicio s WHERE s.id_servicio = sa.id_servicio)::text
+    FROM Usuario u
+    JOIN Compra c      ON c.rut = u.Rut
+    JOIN Se_asocia1 sa ON c.id_detalle_cotizacion = sa.id_detalle_cotizacion
+    WHERE DATE_PART('year', AGE(CURRENT_DATE, u.Fecha_nacimiento)) < 18
+    LIMIT 10;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Ejemplo: SELECT * FROM fn_servicios_menores();
+
+
+-- F3. Segmentacion etaria en grupos decenales
+CREATE OR REPLACE FUNCTION fn_segmentacion_etaria()
+RETURNS TABLE(grupo text, total bigint) AS $$
+#variable_conflict use_column
+BEGIN
+    RETURN QUERY
+    SELECT
+        (CASE
+            WHEN DATE_PART('year', AGE(CURRENT_DATE, u.Fecha_nacimiento)) < 20 THEN '00-19'
+            WHEN DATE_PART('year', AGE(CURRENT_DATE, u.Fecha_nacimiento)) < 30 THEN '20-29'
+            WHEN DATE_PART('year', AGE(CURRENT_DATE, u.Fecha_nacimiento)) < 40 THEN '30-39'
+            WHEN DATE_PART('year', AGE(CURRENT_DATE, u.Fecha_nacimiento)) < 50 THEN '40-49'
+            WHEN DATE_PART('year', AGE(CURRENT_DATE, u.Fecha_nacimiento)) < 60 THEN '50-59'
+            ELSE '60+'
+        END)::text,
+        COUNT(*)
+    FROM Usuario u
+    WHERE u.Fecha_nacimiento IS NOT NULL
+    GROUP BY 1
+    ORDER BY 1;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Ejemplo: SELECT * FROM fn_segmentacion_etaria();
+
+
+-- F4. Correos con anomalias estructurales
+CREATE OR REPLACE FUNCTION fn_correos_invalidos()
+RETURNS TABLE(rut text, nombre text, correo text) AS $$
+#variable_conflict use_column
+BEGIN
+    RETURN QUERY
+    SELECT u.Rut::text, u.Nombre::text, u.Correo::text
+    FROM Usuario u
+    WHERE u.Correo NOT LIKE '%@%.%' OR u.Correo LIKE '%@%@%' OR u.Correo IS NULL
+    LIMIT 10;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Ejemplo: SELECT * FROM fn_correos_invalidos();
+
+
+-- F5. Emprendedores sin empresa registrada (sin pagina web)
+CREATE OR REPLACE FUNCTION fn_emprendedores_sin_pagina()
+RETURNS TABLE(rut text, nombre text, apellido text) AS $$
+#variable_conflict use_column
+BEGIN
+    RETURN QUERY
+    SELECT u.Rut::text, u.Nombre::text, u.Apellido::text
+    FROM Usuario u
+    JOIN Empresa e ON u.Rut = e.Rut
+    WHERE u.es_emprendedor = TRUE
+      AND e.pagina_web IS NULL
+    LIMIT 10;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Ejemplo: SELECT * FROM fn_emprendedores_sin_pagina();
+
+
+-- F6. Usuarios con direccion en Avenida o Camino
+CREATE OR REPLACE FUNCTION fn_usuarios_avenida_camino()
+RETURNS TABLE(rut text, nombre text, calle text) AS $$
+#variable_conflict use_column
+BEGIN
+    RETURN QUERY
+    SELECT u.Rut::text, u.Nombre::text,
+        (SELECT d.calle FROM Direccion d WHERE d.rut = u.Rut LIMIT 1)::text
+    FROM Usuario u
+    WHERE u.Rut IN (
+        SELECT d2.rut FROM Direccion d2
+        WHERE d2.calle LIKE 'Av.%' OR d2.calle LIKE 'Avenida%' OR d2.calle LIKE 'Camino%'
+    )
+    LIMIT 10;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Ejemplo: SELECT * FROM fn_usuarios_avenida_camino();
+
+
+-- F7. Emprendedores mayores de cierta edad con servicios educativos presenciales
+CREATE OR REPLACE FUNCTION fn_emprendedores_mayores_educacion(p_edad_min integer DEFAULT 60)
+RETURNS TABLE(
+    rut text, nombre text, apellido text, edad numeric,
+    especialidad text, experiencia text, calificacion_promedio numeric
+) AS $$
+#variable_conflict use_column
+BEGIN
+    RETURN QUERY
+    SELECT
+        u.Rut::text, u.Nombre::text, u.Apellido::text,
+        DATE_PART('year', AGE(CURRENT_DATE, u.Fecha_nacimiento))::numeric,
+        u.Especialidad::text, u.Experiencia::text, u.Calificacion_promedio
+    FROM Usuario u
+    WHERE u.es_emprendedor = TRUE
+      AND DATE_PART('year', AGE(CURRENT_DATE, u.Fecha_nacimiento)) > p_edad_min
+      AND u.Rut IN (
+          SELECT DISTINCT s.rut
+          FROM Servicio s
+          JOIN Pertenece1 pe ON s.id_servicio = pe.id_servicio
+          JOIN Categoria cat ON pe.id_categoria = cat.id_categoria
+          JOIN presenta pr ON s.id_servicio = pr.id_servicio
+          JOIN Caracteristica_servicio cs ON pr.id_caracteristica_servicio = cs.id_caracteristica_servicio
+          WHERE cat.Nombre_categoria LIKE '%Educacion%'
+            AND cs.Tipo = 'Modalidad'
+            AND cs.Valor = 'Presencial'
+      )
+    ORDER BY edad DESC;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Ejemplo: SELECT * FROM fn_emprendedores_mayores_educacion(20);
+
+
+-- F8. Medios de pago (por tipo, ej. tarjetas) con su estado de transaccion
+CREATE OR REPLACE FUNCTION fn_medios_pago_estado(p_tipo_like text DEFAULT '%Visa%')
+RETURNS TABLE(id_medio_pago integer, tipo_pago text, estado_pago text) AS $$
+#variable_conflict use_column
+BEGIN
+    RETURN QUERY
+    SELECT mp.id_medio_pago, mp.tipo_pago::text,
+        (SELECT t.Estado_pago FROM Transaccion t
+         WHERE t.Referencia_transaccion = mp.referencia_transaccion)::text
+    FROM Medio_pago mp
+    WHERE mp.tipo_pago LIKE p_tipo_like OR mp.tipo_pago LIKE '%Mastercard%'
+    LIMIT 10;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Ejemplo: SELECT * FROM fn_medios_pago_estado('%Visa%');
+
+-- ============================================================
+-- SECCION G — Vistas Logicas e Indicadores de Negocio
+-- Version corregida (con fixes aplicados)
+-- ============================================================
+
+-- ============================================================
+-- G.1 Vista: factura del cliente
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_factura_cliente()
+RETURNS TABLE (
+    id_compra INT,
+    rut VARCHAR,
+    nombre VARCHAR,
+    apellido VARCHAR,
+    fecha_compra DATE,
+    neto NUMERIC,
+    iva NUMERIC,
+    envio NUMERIC,
+    total_bruto NUMERIC,
+    descuento_pct NUMERIC
+) 
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        c.id_compra, 
+        u.Rut, 
+        u.Nombre, 
+        u.Apellido, 
+        c.fecha_compra,
+        cm.subtotal AS neto, 
+        cm.monto_impuesto AS iva, 
+        cm.monto_envio AS envio,
+        (cm.subtotal + cm.monto_impuesto + cm.monto_envio) AS total_bruto,
+        COALESCE((
+            SELECT o.porcentaje_descuento FROM Oferta o
+            WHERE o.id_oferta = (
+                SELECT p.id_oferta FROM Se_asocia2 sa
+                JOIN Producto p ON sa.id_producto = p.id_producto
+                WHERE sa.id_detalle_cotizacion = c.id_detalle_cotizacion LIMIT 1
+            )
+        ), 0) AS descuento_pct
+    FROM Compra c
+    JOIN Usuario u ON c.rut = u.Rut
+    JOIN Detalle_Cotizacion dc ON c.id_detalle_cotizacion = dc.id_detalle_cotizacion
+    JOIN Cotizacion cot ON dc.id_cotizacion = cot.id_cotizacion
+    JOIN Cotizacion_Montos cm ON cot.id_cotizacion = cm.id_cotizacion
+    LIMIT 10;
+END;
+$$;
+
+-- Uso: SELECT * FROM fn_factura_cliente();
+
+
+-- ============================================================
+-- G.2 Trigger: inventario critico + consulta complementaria
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_trigger_inventario_critico()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NEW.stock < 10 THEN
+        RAISE NOTICE 'ALERTA: El producto % tiene stock critico: % unidades',
+            NEW.nombre, NEW.stock;
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_inventario_critico ON Producto;
+
+CREATE TRIGGER trg_inventario_critico
+AFTER INSERT OR UPDATE OF stock
+ON Producto
+FOR EACH ROW
+EXECUTE FUNCTION fn_trigger_inventario_critico();
+
+-- Consulta complementaria
+CREATE OR REPLACE FUNCTION fn_inventario_critico()
+RETURNS TABLE (
+    id_producto INT,
+    nombre VARCHAR,
+    stock INT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT p.id_producto, p.nombre, p.stock
+    FROM Producto p
+    WHERE p.stock < 10
+    ORDER BY p.stock ASC
+    LIMIT 10;
+END;
+$$;
+
+-- Uso: SELECT * FROM fn_inventario_critico();
+
+
+-- ============================================================
+-- G.3 Rendimiento de emprendedores (FIX: ::VARCHAR en CASE)
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_rendimiento_emprendedores()
+RETURNS TABLE (
+    rut_emprendedor VARCHAR,
+    nombre VARCHAR,
+    facturacion_q4 NUMERIC,
+    nivel VARCHAR
+) 
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        v.rut_emprendedor,
+        v.nombre,
+        v.facturacion_q4,
+        (CASE
+            WHEN v.facturacion_q4 >= 5000000 THEN 'RANGO A'
+            WHEN v.facturacion_q4 >= 1000000 THEN 'RANGO B'
+            ELSE 'RANGO C'
+        END)::VARCHAR AS nivel
+    FROM (
+        SELECT 
+            u.Rut AS rut_emprendedor, 
+            u.Nombre AS nombre,
+            COALESCE(
+                (SELECT SUM(c.total_pagado)
+                 FROM Producto p
+                 JOIN Se_asocia2 sa ON p.id_producto = sa.id_producto
+                 JOIN Compra c ON sa.id_detalle_cotizacion = c.id_detalle_cotizacion
+                 WHERE p.rut = u.Rut AND c.fecha_compra BETWEEN '2026-10-01' AND '2026-12-31'), 0
+            ) +
+            COALESCE(
+                (SELECT SUM(c.total_pagado)
+                 FROM Servicio s
+                 JOIN Se_asocia1 sa ON s.id_servicio = sa.id_servicio
+                 JOIN Compra c ON sa.id_detalle_cotizacion = c.id_detalle_cotizacion
+                 WHERE s.rut = u.Rut AND c.fecha_compra BETWEEN '2026-10-01' AND '2026-12-31'), 0
+            ) AS facturacion_q4
+        FROM Usuario u
+        WHERE u.es_emprendedor = TRUE
+    ) v
+    LIMIT 10;
+END;
+$$;
+
+-- Uso: SELECT * FROM fn_rendimiento_emprendedores();
+
+
+-- ============================================================
+-- G.4 LTV (Life-Time Value) por cliente
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_ltv_clientes()
+RETURNS TABLE (
+    rut VARCHAR,
+    nombre VARCHAR,
+    apellido VARCHAR,
+    total_compras BIGINT,
+    total_pagado NUMERIC
+) 
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        u.Rut, 
+        u.Nombre, 
+        u.Apellido,
+        COUNT(c.id_compra)::BIGINT AS total_compras,
+        COALESCE(SUM(c.total_pagado), 0) AS total_pagado
+    FROM Usuario u
+    JOIN Compra c ON u.Rut = c.rut
+    WHERE u.es_cliente = TRUE
+    GROUP BY u.Rut, u.Nombre, u.Apellido
+    ORDER BY total_pagado DESC
+    LIMIT 10;
+END;
+$$;
+
+-- Uso: SELECT * FROM fn_ltv_clientes();
+
+
+-- ============================================================
+-- G.5 Jerarquia de categorias (FIX: id_categoria VARCHAR + alias)
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_jerarquia_categorias()
+RETURNS TABLE (
+    id_categoria VARCHAR,
+    nombre_categoria VARCHAR,
+    descripcion TEXT,
+    productos BIGINT,
+    servicios BIGINT
+) 
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        cat.id_categoria, 
+        cat.Nombre_categoria, 
+        cat.Descripcion::TEXT AS descripcion,
+        (SELECT COUNT(*)::BIGINT FROM Pertenece2 pe2 
+         WHERE pe2.id_categoria = cat.id_categoria) AS productos,
+        (SELECT COUNT(*)::BIGINT FROM Pertenece1 pe1 
+         WHERE pe1.id_categoria = cat.id_categoria) AS servicios
+    FROM Categoria cat
+    ORDER BY productos DESC
+    LIMIT 15;
+END;
+$$;
+
+-- Uso: SELECT * FROM fn_jerarquia_categorias();
+
+
+-- ============================================================
+-- G.6 Utilidades proyectadas (comision 5%)
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_utilidades_proyectadas()
+RETURNS TABLE (
+    total_compras BIGINT,
+    total_ventas NUMERIC,
+    comision_5pct NUMERIC
+) 
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        COUNT(*)::BIGINT AS total_compras, 
+        SUM(total_pagado) AS total_ventas,
+        ROUND(SUM(total_pagado)*0.05, 2) AS comision_5pct
+    FROM Compra;
+END;
+$$;
+
+-- Uso: SELECT * FROM fn_utilidades_proyectadas();
+
+
+-- ============================================================
+-- G.7 Empresas por region
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_empresas_por_region()
+RETURNS TABLE (
+    region VARCHAR,
+    giro_comercial VARCHAR,
+    total_empresas BIGINT,
+    superficie_demografica_total NUMERIC
+) 
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        v.region,
+        v.giro_comercial,
+        COUNT(DISTINCT v.id_empresa)::BIGINT AS total_empresas,
+        SUM(v.superficie_comuna) AS superficie_demografica_total
+    FROM (
+        SELECT 
+            e.id_empresa,
+            reg.Nombre AS region,
+            COALESCE(cat.Nombre_categoria, 'Sin Giro') AS giro_comercial,
+            com.Superficie AS superficie_comuna
+        FROM Empresa e
+        JOIN Direccion d ON e.Rut = d.rut
+        JOIN Comuna com  ON d.id_comuna = com.ID
+        JOIN Provincia prov ON com.ID_Provincia = prov.ID
+        JOIN Region reg  ON prov.ID_Region = reg.ID
+        LEFT JOIN Producto p ON e.Rut = p.rut
+        LEFT JOIN Pertenece2 p2 ON p.id_producto = p2.id_producto
+        LEFT JOIN Categoria cat ON p2.id_categoria = cat.id_categoria
+        GROUP BY e.id_empresa, reg.Nombre, cat.Nombre_categoria, com.Superficie
+    ) v
+    GROUP BY v.region, v.giro_comercial
+    ORDER BY v.region, total_empresas DESC
+    LIMIT 10;
+END;
+$$;
+
+-- Uso: SELECT * FROM fn_empresas_por_region();
+
+
+-- ============================================================
+-- G.8 Promedio clientes diario (FIX: MAX-MIN directo + NULLIF)
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_promedio_clientes_diario()
+RETURNS TABLE (
+    total_clientes BIGINT,
+    promedio_diario NUMERIC
+) 
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_total_clientes BIGINT;
+    v_dias INT;
+    v_promedio NUMERIC;
+BEGIN
+    SELECT COUNT(*)::BIGINT INTO v_total_clientes
+    FROM Usuario WHERE es_cliente = TRUE;
+
+    SELECT (MAX(Fecha_registro) - MIN(Fecha_registro) + 1)::INT INTO v_dias
+    FROM Usuario WHERE es_cliente = TRUE;
+
+    v_promedio := ROUND(v_total_clientes::numeric / NULLIF(v_dias, 0), 2);
+    
+    RETURN QUERY SELECT v_total_clientes, v_promedio;
+END;
+$$;
+
+-- Uso: SELECT * FROM fn_promedio_clientes_diario();
+
+
+-- ============================================================
+-- G.9 Trigger: auditoria IVA + consulta complementaria
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_trigger_auditoria_iva()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    iva_calculado NUMERIC;
+BEGIN
+    iva_calculado := ROUND(NEW.subtotal * 0.19, 0);
+
+    IF iva_calculado <> NEW.monto_impuesto THEN
+        RAISE NOTICE
+            'ADVERTENCIA: IVA inconsistente. Subtotal: %, IVA registrado: %, IVA esperado: %',
+            NEW.subtotal,
+            NEW.monto_impuesto,
+            iva_calculado;
+    ELSE
+        RAISE NOTICE
+            'IVA correcto. Subtotal: %, IVA: %',
+            NEW.subtotal,
+            NEW.monto_impuesto;
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_auditoria_iva ON Cotizacion_Montos;
+
+CREATE TRIGGER trg_auditoria_iva
+AFTER INSERT OR UPDATE OF subtotal, monto_impuesto
+ON Cotizacion_Montos
+FOR EACH ROW
+EXECUTE FUNCTION fn_trigger_auditoria_iva();
+
+-- Consulta complementaria
+CREATE OR REPLACE FUNCTION fn_auditoria_iva()
+RETURNS TABLE (
+    total BIGINT,
+    consistentes BIGINT,
+    inconsistentes BIGINT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT
+        COUNT(*)::BIGINT AS total,
+        SUM(CASE WHEN ROUND(subtotal * 0.19, 0) = monto_impuesto THEN 1 ELSE 0 END)::BIGINT AS consistentes,
+        SUM(CASE WHEN ROUND(subtotal * 0.19, 0) <> monto_impuesto THEN 1 ELSE 0 END)::BIGINT AS inconsistentes
+    FROM Cotizacion_Montos;
+END;
+$$;
+
+-- Uso: SELECT * FROM fn_auditoria_iva();
+
+
+-- ============================================================
+-- G.10 Catalogo unificado
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_catalogo_unificado()
+RETURNS TABLE (
+    tipo VARCHAR,
+    id INT,
+    nombre VARCHAR,
+    precio NUMERIC,
+    categoria VARCHAR
+) 
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        'Producto'::VARCHAR AS tipo, 
+        p.id_producto AS id, 
+        p.nombre, 
+        p.precio,
+        (SELECT Nombre_categoria FROM Categoria
+         WHERE id_categoria = (SELECT id_categoria FROM Pertenece2 WHERE id_producto = p.id_producto LIMIT 1)
+        ) AS categoria
+    FROM Producto p 
+    WHERE p.disponibilidad = TRUE
+    
+    UNION ALL
+    
+    SELECT 
+        'Servicio'::VARCHAR, 
+        s.id_servicio, 
+        s.nombre, 
+        s.precio,
+        (SELECT Nombre_categoria FROM Categoria
+         WHERE id_categoria = (SELECT id_categoria FROM Pertenece1 WHERE id_servicio = s.id_servicio LIMIT 1)
+        ) AS categoria
+    FROM Servicio s 
+    WHERE s.disponibilidad = TRUE;
+END;
+$$;
+
+-- Uso: SELECT * FROM fn_catalogo_unificado();
+
+
+-- ============================================================
+-- G.11 Catalogo resumen (FIX: alias cat)
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_catalogo_resumen()
+RETURNS TABLE (
+    tipo VARCHAR,
+    disponibles BIGINT
+) 
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT cat.tipo, COUNT(*)::BIGINT AS disponibles 
+    FROM fn_catalogo_unificado() cat
+    GROUP BY cat.tipo;
+END;
+$$;
+
+-- Uso: SELECT * FROM fn_catalogo_resumen();
